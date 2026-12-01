@@ -182,40 +182,40 @@
         
         <section id="section-admin" class="hidden"></section>
         <!-- ==================== PENGUMUMAN JADWAL ANGKUT SAMPAH ==================== -->
-<section id="section-sampah" class="mt-4">
-  <details class="group bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    <summary class="list-none cursor-pointer px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors [&::-webkit-details-marker]:hidden">
-      <span class="text-xs font-black text-gray-700 uppercase tracking-wider">📢 Jadwal Angkut Sampah</span>
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
-      </svg>
-    </summary>
+        <section id="section-sampah" class="mt-4">
+            <details class="group bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <summary class="list-none cursor-pointer px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors [&::-webkit-details-marker]:hidden">
+                    <span class="text-xs font-black text-gray-700 uppercase tracking-wider">📢 Jadwal Angkut Sampah</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </summary>
 
-    <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-3 leading-relaxed">
-      <div>
-        <p class="font-black text-emerald-700 text-sm">📢 JADWAL ANGKUT SAMPAH</p>
-        <p class="text-gray-500">Perumahan Bale Tirtawana</p>
-      </div>
+                <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-3 leading-relaxed">
+                    <div>
+                        <p class="font-black text-emerald-700 text-sm">📢 JADWAL ANGKUT SAMPAH</p>
+                        <p class="text-gray-500">Perumahan Bale Tirtawana</p>
+                    </div>
 
-      <p>⏰ <b>Jam: 10.00 – 12.00 WIB</b><br>
-        <span class="text-gray-500">(Keluarkan sampah sebelum jam 10.00)</span></p>
+                    <p>⏰ <b>Jam: 10.00 – 12.00 WIB</b><br>
+                        <span class="text-gray-500">(Keluarkan sampah sebelum jam 10.00)</span></p>
 
-      <div>
-        <p class="font-bold">📅 Jadwal Rutin:</p>
-        <ul class="list-disc pl-5 mt-1 space-y-1">
-          <li><b>Senin, Rabu, Jumat:</b> Area : </b>RC, RB, B, C</b></li>
-          <li><b>Selasa, Kamis, Sabtu:</b> Area : </b>D, E, F, G</b></li>
-        </ul>
-      </div>
+                    <div>
+                        <p class="font-bold">📅 Jadwal Rutin:</p>
+                        <ul class="list-disc pl-5 mt-1 space-y-1">
+                            <li><b>Senin, Rabu, Jumat:</b> Area : <b>RC, RB, B, C</b></li>
+                            <li><b>Selasa, Kamis, Sabtu:</b> Area : <b>D, E, F, G</b></li>
+                        </ul>
+                    </div>
 
-      <p class="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">
-        ⚠️ <b>Minggu:</b> Libur sampah rumah tangga. Khusus jasa angkut puing/ranting/pohon (biaya terpisah).
-      </p>
+                    <p class="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2">
+                        ⚠️ <b>Minggu:</b> Libur sampah rumah tangga. Khusus jasa angkut puing/ranting/pohon (biaya terpisah).
+                    </p>
 
-      <p class="text-center font-semibold text-emerald-700">Mari jaga kebersihan lingkungan bersama! 🙏</p>
-    </div>
-  </details>
-</section>
+                    <p class="text-center font-semibold text-emerald-700">Mari jaga kebersihan lingkungan bersama! 🙏</p>
+                </div>
+            </details>
+        </section>
     </main>
 
     <!-- ==================== MODAL 1: DETAIL INDIVIDU WARGA ==================== -->
@@ -332,7 +332,7 @@
 
             <!-- Kontainer Utama Scroll Tabel Kluster -->
             <div class="p-1 overflow-auto custom-scrollbar flex-1 bg-gray-50" id="container-tabel-kluster-rt">
-                <div class="inline-block min-w-full align-middle bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div class="inline-block min-w-full align-middle bg-white rounded-xl shadow-sm border border-gray-200">
                     <table id="tabel-rekap-kluster-id" class="min-w-full text-left text-[9px] sm:text-[11px] border-collapse table-fixed">
                         <thead id="kluster-thead-element">
                             <!-- Header Kolom Bulan Dinamis via JS -->
@@ -686,12 +686,65 @@
             });
         }
 
+        // ===== BARU: rentang 12 bulan berdasarkan pembayaran terakhir =====
+        function bulanBerikutnya(idx) {
+            let [thn, bln] = idx.split('-').map(Number);
+            bln++;
+            if (bln > 12) { bln = 1; thn++; }
+            return `${thn}-${String(bln).padStart(2, '0')}`;
+        }
+
+        function rentangSetahun(daftarTx) {
+            const lunas = daftarTx.filter(tx => tx.lunas).map(tx => tx.bulan_idx).sort();
+            if (lunas.length === 0) return null;
+
+            const terakhir = lunas[lunas.length - 1];
+            const kosong = bulanBerikutnya(terakhir);
+            const thn = terakhir.slice(0, 4);
+
+            // Normal: Jan-Des. Jika terakhir bayar Desember: Feb s/d Jan tahun depan
+            return terakhir.endsWith('-12')
+                ? { mulai: `${thn}-02`, selesai: kosong, kosong }
+                : { mulai: `${thn}-01`, selesai: `${thn}-12`, kosong };
+        }
+
         function bukaModalDetail(item) {
-            blokAktifDiModal = item;
             document.getElementById('modal-id-kode').textContent = `ID: ${item.id_kode}`;
             document.getElementById('modal-blok-title').textContent = item.nama_blok;
-            resetModalToCurrentYear();
             document.getElementById('detail-modal').classList.remove('hidden');
+
+            const rentang = rentangSetahun(item.transaksi_list);
+            if (!rentang) {
+                blokAktifDiModal = item;
+                resetModalToCurrentYear();
+                return;
+            }
+
+            const daftar = [...item.transaksi_list];
+            if (!daftar.some(tx => tx.bulan_idx === rentang.kosong)) {
+                const [thn, bln] = rentang.kosong.split('-').map(Number);
+                const nama = pemetaanBulanNama[singkatanBulanNama[bln - 1].toLowerCase()];
+                daftar.push({ label_bulan: `${nama} ${thn}`, lunas: false, tgl_terima: "-", nominal: 0, bulan_idx: rentang.kosong });
+            }
+            daftar.sort((a, b) => a.bulan_idx.localeCompare(b.bulan_idx));
+            blokAktifDiModal = { ...item, transaksi_list: daftar };
+
+            const [thnAkhir, blnAkhir] = rentang.selesai.split('-').map(Number);
+            document.getElementById('modal-tgl-mulai').value = `${rentang.mulai}-01`;
+            document.getElementById('modal-tgl-selesai').value = `${rentang.selesai}-${new Date(thnAkhir, blnAkhir, 0).getDate()}`;
+            refreshModalTable();
+
+            // Geser ke baris bulan kosong
+            requestAnimationFrame(() => {
+                const tbody = document.getElementById('modal-table-rows');
+                const wadah = tbody.closest('.overflow-y-auto');
+                const tampil = daftar.filter(tx => tx.bulan_idx >= rentang.mulai && tx.bulan_idx <= rentang.selesai);
+                const baris = tbody.rows[tampil.findIndex(tx => tx.bulan_idx === rentang.kosong)];
+                wadah.scrollTop = 0;
+                if (baris) {
+                    wadah.scrollTop = baris.getBoundingClientRect().bottom - wadah.getBoundingClientRect().bottom + 4;
+                }
+            });
         }
 
         function resetModalToCurrentYear() {
@@ -745,17 +798,26 @@
         function bukaLaporanKlusterCerdas(prefix) {
             document.getElementById('kluster-title-letter').textContent = prefix;
             let setTahun = new Set();
+            let semuaTx = [];
             databaseBlokMaster.forEach(item => {
                 if (item.id_kode.toUpperCase().startsWith(prefix)) {
-                    item.transaksi_list.forEach(tx => { if (tx.bulan_idx) setTahun.add(tx.bulan_idx.split("-")[0]); });
+                    item.transaksi_list.forEach(tx => {
+                        semuaTx.push(tx);
+                        if (tx.bulan_idx) setTahun.add(tx.bulan_idx.split("-")[0]);
+                    });
                 }
             });
 
-            const tahunSekarangString = new Date().getFullYear().toString();
             const tahunSekarangInt = new Date().getFullYear();
             setTahun.add((tahunSekarangInt - 1).toString());
-            setTahun.add(tahunSekarangString);
+            setTahun.add(tahunSekarangInt.toString());
             setTahun.add((tahunSekarangInt + 1).toString());
+
+            const rentang = rentangSetahun(semuaTx);
+            const mulai = rentang ? rentang.mulai : `${tahunSekarangInt}-01`;
+            const selesai = rentang ? rentang.selesai : `${tahunSekarangInt}-12`;
+            setTahun.add(mulai.slice(0, 4));
+            setTahun.add(selesai.slice(0, 4));
 
             const selectThnMulai = document.getElementById('kluster-tahun-mulai');
             const selectThnSelesai = document.getElementById('kluster-tahun-selesai');
@@ -766,13 +828,26 @@
                 const opt2 = document.createElement('option'); opt2.value = thn; opt2.textContent = thn; selectThnSelesai.appendChild(opt2);
             });
 
-            document.getElementById('kluster-bulan-mulai').value = "01";
-            selectThnMulai.value = tahunSekarangString;
-            document.getElementById('kluster-bulan-selesai').value = "12";
-            selectThnSelesai.value = tahunSekarangString;
+            document.getElementById('kluster-bulan-mulai').value = mulai.slice(5);
+            selectThnMulai.value = mulai.slice(0, 4);
+            document.getElementById('kluster-bulan-selesai').value = selesai.slice(5);
+            selectThnSelesai.value = selesai.slice(0, 4);
 
             renderTabelKluster();
             document.getElementById('kluster-modal').classList.remove('hidden');
+
+            // Geser ke kolom bulan kosong setelah pembayaran terakhir
+            requestAnimationFrame(() => {
+                const wadah = document.getElementById('container-tabel-kluster-rt');
+                wadah.scrollLeft = 0;
+                if (!rentang) return;
+
+                const posisi = urutanBulanDinamisGlobalUntukEkspor.findIndex(b => b.idx === rentang.kosong);
+                const kolom = document.querySelectorAll('#kluster-thead-element th')[posisi + 2];
+                if (posisi >= 0 && kolom) {
+                    wadah.scrollLeft = kolom.getBoundingClientRect().right - wadah.getBoundingClientRect().right + 4;
+                }
+            });
         }
 
         let urutanBulanDinamisGlobalUntukEkspor = [];
