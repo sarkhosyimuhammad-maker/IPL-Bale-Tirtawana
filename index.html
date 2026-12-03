@@ -511,7 +511,21 @@
             if (blok && blok.id_kode) {
                 pesan = `Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.\nKode: ${blok.id_kode}\nBlok: ${blok.nama_blok}\n(Bukti transfer saya lampirkan di chat ini)`;
             }
-            window.open(`https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(pesan)}`, "_blank");
+            const teks = encodeURIComponent(pesan);
+            const urlWeb = `https://wa.me/${NOMOR_WA}?text=${teks}`;
+            const urlApp = `whatsapp://send?phone=${NOMOR_WA}&text=${teks}`;
+            const android = /Android/i.test(navigator.userAgent);
+
+            if (android) {
+                // WebView/aplikasi Android sering memblokir window.open, jadi buka WhatsApp langsung lewat skema aplikasi
+                window.location.href = urlApp;
+                // Cadangan: jika WhatsApp tidak terbuka, pakai tautan web wa.me
+                setTimeout(() => {
+                    if (!document.hidden) window.location.href = urlWeb;
+                }, 1500);
+            } else {
+                window.open(urlWeb, "_blank") || (window.location.href = urlWeb);
+            }
         }
 
         function paksaRefreshDataWarga() {
