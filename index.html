@@ -411,6 +411,18 @@
         </div>
     </div>
 
+
+    <!-- Jendela cadangan untuk menyalin manual -->
+    <div id="popup-salin" class="hidden fixed inset-0 bg-gray-900/60 flex items-center justify-center z-[60] p-4" onclick="if(event.target===this)tutupPopupSalin()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-4 text-center">
+            <p id="popup-salin-judul" class="text-xs font-black text-gray-700 uppercase tracking-wider">Nomor</p>
+            <input id="popup-salin-input" type="text" readonly inputmode="none" style="-webkit-user-select:text;user-select:text"
+                   class="mt-2 w-full text-center text-base font-bold text-gray-800 bg-emerald-50 border border-emerald-200 rounded-xl py-2 focus:outline-none">
+            <p class="text-[10px] text-gray-500 mt-2">Nomor sudah terpilih. Tekan lama pada nomor, lalu pilih <b>Salin</b>.</p>
+            <button onclick="tutupPopupSalin()" class="mt-3 px-5 py-1.5 bg-[#1f6f54] text-white text-xs font-semibold rounded-full">Tutup</button>
+        </div>
+    </div>
+
     <!-- ==================== LOGIKA CORE JAVASCRIPT ==================== -->
     <script>
         const SHEETS_URL_KEY = 'BALE_TIRTAWANA_GOOGLE_SHEETS_CSV_URL';
@@ -604,28 +616,40 @@
                 if (label) { label.textContent = "Tersalin ✓"; setTimeout(() => { label.textContent = "Salin"; }, 2000); }
                 showToast(nama + " " + teks + " tersalin.");
             };
-            if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
-                window.AppInventor.setWebViewString("COPY:" + teks);
-                berhasil();
+            // Kodular/App Inventor: tetap kirim ke aplikasi (blok WebViewStringChange, awalan "COPY:")
+            const diKodular = !!(window.AppInventor && typeof window.AppInventor.setWebViewString === "function");
+            if (diKodular) window.AppInventor.setWebViewString("COPY:" + teks);
+
+            // Cara 1: execCommand (didukung banyak WebView Android, harus dari ketukan pengguna)
+            let ok = false;
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = teks; ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus(); ta.select(); ta.setSelectionRange(0, teks.length);
+                ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+            } catch (e) {}
+            if (ok) { berhasil(); return; }
+
+            // Cara 2: Clipboard API (browser biasa)
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(teks).then(berhasil).catch(() => bukaPopupSalin(teks, nama));
                 return;
             }
-            const cadangan = () => {
-                const ta = document.createElement('textarea');
-                ta.value = teks;
-                ta.style.position = 'fixed'; ta.style.opacity = '0';
-                document.body.appendChild(ta);
-                ta.focus(); ta.select();
-                let ok = false;
-                try { ok = document.execCommand('copy'); } catch (e) {}
-                document.body.removeChild(ta);
-                if (ok) berhasil(); else showToast("Gagal menyalin. Tekan lama nomornya lalu pilih Salin.", true);
-            };
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(teks).then(berhasil).catch(cadangan);
-            } else {
-                cadangan();
-            }
+            // Cara 3: jendela kecil, nomor sudah terpilih, tinggal tekan lama lalu Salin
+            bukaPopupSalin(teks, nama);
         }
+
+        function bukaPopupSalin(teks, nama) {
+            document.getElementById('popup-salin-judul').textContent = nama;
+            const inp = document.getElementById('popup-salin-input');
+            inp.value = teks;
+            document.getElementById('popup-salin').classList.remove('hidden');
+            setTimeout(() => { inp.focus(); inp.select(); inp.setSelectionRange(0, teks.length); }, 50);
+        }
+        function tutupPopupSalin() { document.getElementById('popup-salin').classList.add('hidden'); }
 
         function paksaRefreshDataWarga() {
             const tombol = document.getElementById('btn-refresh');
