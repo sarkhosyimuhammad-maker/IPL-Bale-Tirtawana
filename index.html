@@ -482,6 +482,14 @@
 
         function salinNomorRekening() {
             const label = document.getElementById('label-salin-norek');
+            // Di aplikasi Kodular: minta aplikasi yang menyalin (lebih andal daripada clipboard di WebViewer)
+            if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+                window.AppInventor.setWebViewString("COPY:" + NOMOR_REKENING);
+                label.textContent = "Tersalin ✓";
+                showToast("Nomor rekening BCA " + NOMOR_REKENING + " tersalin.");
+                setTimeout(() => { label.textContent = "Salin"; }, 2000);
+                return;
+            }
             const berhasil = () => {
                 label.textContent = "Tersalin ✓";
                 showToast("Nomor rekening BCA " + NOMOR_REKENING + " tersalin.");
@@ -513,19 +521,15 @@
             }
             const teks = encodeURIComponent(pesan);
             const urlWeb = `https://wa.me/${NOMOR_WA}?text=${teks}`;
-            const urlApp = `whatsapp://send?phone=${NOMOR_WA}&text=${teks}`;
-            const android = /Android/i.test(navigator.userAgent);
 
-            if (android) {
-                // WebView/aplikasi Android sering memblokir window.open, jadi buka WhatsApp langsung lewat skema aplikasi
-                window.location.href = urlApp;
-                // Cadangan: jika WhatsApp tidak terbuka, pakai tautan web wa.me
-                setTimeout(() => {
-                    if (!document.hidden) window.location.href = urlWeb;
-                }, 1500);
-            } else {
-                window.open(urlWeb, "_blank") || (window.location.href = urlWeb);
+            // Di aplikasi Kodular/App Inventor: kirim perintah ke blok aplikasi (WebViewStringChange),
+            // karena WebViewer tidak bisa membuka WhatsApp sendiri.
+            if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+                window.AppInventor.setWebViewString("WA:" + urlWeb);
+                return;
             }
+            // Browser biasa (Chrome HP / komputer)
+            window.open(urlWeb, "_blank") || (window.location.href = urlWeb);
         }
 
         function paksaRefreshDataWarga() {
