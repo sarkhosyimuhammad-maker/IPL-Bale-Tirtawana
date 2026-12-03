@@ -88,6 +88,12 @@
                 </svg>
             </button>
         </div>
+
+        <nav class="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-3 gap-2">
+            <button id="nav-ipl" onclick="tampilkanHalaman('ipl')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white text-[#1f6f54] shadow-md"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg><span>IPL</span></button>
+            <button id="nav-pengurus" onclick="tampilkanHalaman('pengurus')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 100-6 3 3 0 000 6zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.9 2 2 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg><span>Pengurus RW &amp; RT</span></button>
+            <button id="nav-kontak" onclick="tampilkanHalaman('kontak')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg><span>Hubungi Kami</span></button>
+        </nav>
     </header>
 
     <!-- Konten Utama Bodi -->
@@ -106,20 +112,14 @@
         </div>
 
         <!-- ==================== AREA UTAMA: PENCARIAN WARGA ==================== -->
-        <section id="section-warga" class="block space-y-4">
+        <section id="section-warga" class="halaman-ipl space-y-4">
             
-            <!-- Ringkasan Statistik Cepat -->
-            <div class="grid grid-cols-2 gap-3">
-                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
-                    <p class="text-[10px] text-gray-500 font-medium uppercase tracking-wider">Total Blok Terdata</p>
-                    <p id="stat-total-warga" class="text-xl font-bold text-emerald-600 mt-0.5">0</p>
-                </div>
-                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center">
-                    <p class="text-[10px] text-gray-500 font-medium uppercase tracking-wider mb-0.5">Status Sinkronisasi</p>
-                    <div id="sync-badge-status" class="text-[10px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-max">
-                        <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                        Terhubung
-                    </div>
+            <!-- Ringkasan Statistik Cepat (ringkas) -->
+            <div class="flex items-center justify-between gap-2 bg-white/70 px-3 py-1.5 rounded-xl border border-gray-100 text-[10px] text-gray-500">
+                <p>Total blok terdata: <span id="stat-total-warga" class="font-bold text-emerald-700">0</span></p>
+                <div id="sync-badge-status" class="text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-max">
+                    <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                    Terhubung
                 </div>
             </div>
 
@@ -198,36 +198,46 @@
         </section>
         
         <section id="section-admin" class="hidden"></section>
+        <!-- ==================== HALAMAN PENGURUS RW 009 ==================== -->
+        <section id="halaman-pengurus" class="hidden">
+            <div id="bagan-pengurus"></div>
+        </section>
+
+        <!-- ==================== HALAMAN KONTAK PENTING ==================== -->
+        <section id="halaman-kontak" class="hidden">
+            <div id="kontak-penting"></div>
+        </section>
+
 
         <!-- ==================== KONFIRMASI PEMBAYARAN VIA WHATSAPP ==================== -->
-        <section id="section-wa" class="mt-4">
+        <section id="section-wa" class="halaman-ipl mt-4">
             <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
                 <h3 class="text-xs font-black text-gray-700 mb-1.5 uppercase tracking-wider">KONFIRMASI PEMBAYARAN</h3>
-                <p class="text-[11px] text-gray-500 mt-0.5">Transfer IPL ke rekening berikut, lalu kirim bukti pembayaran ke nomor WhatsApp bendahara.</p>
-                <div class="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2">
+                <p class="text-[10px] text-gray-500 mt-0.5">Transfer IPL ke rekening berikut, lalu kirim bukti pembayaran ke WhatsApp Bendahara RW.</p>
+                <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1.5">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider">Bank BCA</p>
-                        <p class="text-sm font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">497</span><span class="inline-block mr-1.5">231</span><span class="inline-block">1468</span></p>
+                        <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">Bank BCA</p>
+                        <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">497</span><span class="inline-block mr-1.5">231</span><span class="inline-block">1468</span></p>
                     </div>
-                    <button onclick="salinTeks('4972311468','norek','Nomor rekening BCA')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
+                    <button onclick="salinTeks('4972311468','norek','Nomor rekening BCA')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
                         <span id="label-salin-norek">Salin</span>
                     </button>
                 </div>
-                <div class="mt-2 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-100 px-3 py-2">
+                <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1.5">
                     <div class="min-w-0">
-                        <p class="text-[10px] font-semibold text-emerald-700 uppercase tracking-wider">WhatsApp Bendahara</p>
-                        <p class="text-sm font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">0813</span><span class="inline-block mr-1.5">1971</span><span class="inline-block">6737</span></p>
+                        <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">WhatsApp Bendahara RW</p>
+                        <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">0813</span><span class="inline-block mr-1.5">1971</span><span class="inline-block">6737</span></p>
                     </div>
-                    <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
+                    <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
                         <span id="label-salin-wa">Salin</span>
                     </button>
                 </div>
             </div>
         </section>
         <!-- ==================== PENGUMUMAN JADWAL ANGKUT SAMPAH ==================== -->
-        <section id="section-sampah" class="mt-4">
+        <section id="section-sampah" class="halaman-ipl mt-4">
             <details class="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <summary class="list-none cursor-pointer px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors [&::-webkit-details-marker]:hidden">
                     <span class="text-xs font-black text-gray-700 uppercase tracking-wider">📢 Jadwal Angkut Sampah</span>
@@ -321,7 +331,7 @@
             </div>
             
             <div class="bg-gray-50 px-4 py-2 border-t border-gray-100 flex-shrink-0 flex justify-between items-center gap-2">
-                <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="px-3 py-1.5 bg-[#1f6f54] hover:bg-[#185a44] text-white text-xs font-semibold rounded-full transition-colors">Salin nomor WA konfirmasi</button>
+                <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="px-3 py-1.5 bg-[#1f6f54] hover:bg-[#185a44] text-white text-xs font-semibold rounded-full transition-colors">Salin WA Bendahara RW</button>
                 <button onclick="closeModal()" class="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg transition-colors">
                     Tutup
                 </button>
@@ -425,6 +435,8 @@
         let klusterTerpilihCascading = "";
 
         window.onload = function() {
+            renderPengurus();
+            renderKontak();
             let savedUrl = localStorage.getItem(SHEETS_URL_KEY);
             
             if (typeof DEFAULT_SHEETS_URL !== "undefined" && DEFAULT_SHEETS_URL !== "") {
@@ -469,6 +481,122 @@
         }
 
         
+
+        // ===== DATA PENGURUS RW 009 — isi nama (dan nomor WA jika ada) di sini =====
+        const DATA_PENGURUS = (function () {
+            // Struktur yang sama untuk RW dan tiap RT. Isi nama / wa (opsional) pada tiap jabatan.
+            const susunan = (judul, sebutan) => ({
+                judul: judul,
+                ketua: { jabatan: "Ketua " + sebutan, nama: "", wa: "" },
+                inti: [
+                    { jabatan: "Wakil Ketua", nama: "", wa: "" },
+                    { jabatan: "Sekretaris", nama: "", wa: "" },
+                    { jabatan: "Bendahara", nama: "", wa: "" }
+                ],
+                seksi: [
+                    { jabatan: "Seksi Keamanan", nama: "", wa: "" },
+                    { jabatan: "Seksi Kebersihan & Lingkungan", nama: "", wa: "" },
+                    { jabatan: "Seksi Sosial & Kemasyarakatan", nama: "", wa: "" },
+                    { jabatan: "Seksi Humas & Pembangunan", nama: "", wa: "" }
+                ]
+            });
+            const rw = susunan("RW 009", "RW 009");
+            rw.inti[2].wa = "081319716737"; // nomor WA Bendahara RW (sama dengan kontak IPL)
+            return [
+                rw,
+                susunan("RT 001", "RT 001"),
+                susunan("RT 002", "RT 002"),
+                susunan("RT 003", "RT 003")
+            ];
+        })();
+
+
+        // ===== KONTAK PENTING — isi nomor telepon pada tiap baris =====
+        const KONTAK_PENTING = [
+            { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true },
+            { judul: "Administrasi", ket: "Surat pengantar, domisili, dan urusan administrasi warga", nomor: "0813-1971-6737", darurat: false }
+        ];
+
+        function renderKontak() {
+            const ikonTelp = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
+            document.getElementById('kontak-penting').innerHTML = `
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
+                    <h3 class="text-xs font-black text-gray-700 uppercase tracking-wider mb-1.5">HUBUNGI KAMI</h3>
+                    ${KONTAK_PENTING.map((k, i) => `
+                        <div class="mt-1.5 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border ${k.darurat ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}">
+                            <div class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 ${k.darurat ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}">${ikonTelp}</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[9px] font-semibold uppercase tracking-wider ${k.darurat ? 'text-red-600' : 'text-emerald-700'}">${k.judul}</p>
+                                <p class="text-[9px] text-gray-500 leading-tight">${k.ket}</p>
+                                <p class="text-xs font-bold whitespace-nowrap ${k.nomor ? 'text-gray-800' : 'text-gray-400 font-medium'}">${k.nomor || 'Nomor belum diisi'}</p>
+                            </div>
+                            ${k.nomor ? `<button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="flex-shrink-0 inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button>` : ''}
+                        </div>`).join('')}
+                </div>`;
+        }
+
+        function kartuPengurus(p, jenis) {
+            const kosong = !p.nama;
+            const nama = kosong ? "Belum diisi" : p.nama;
+            const ikon = (u) => `<svg xmlns="http://www.w3.org/2000/svg" class="${u}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4 0-7.5 2-7.5 5v1.5h15V19c0-3-3.5-5-7.5-5z"/></svg>`;
+            const wa = (gelap) => p.wa
+                ? `<button onclick="salinTeks('${p.wa}','pg-${p.wa}','Nomor WA ${p.jabatan}')" class="block mt-0.5 text-[8px] font-semibold underline ${gelap ? 'text-emerald-100' : 'text-emerald-700'}"><span id="label-salin-pg-${p.wa}">Salin WA</span></button>`
+                : "";
+
+            if (jenis === 'ketua') {
+                return `<div class="mx-auto w-max max-w-full flex items-center gap-2 bg-gradient-to-r from-[#1f6f54] to-[#2f8f6b] text-white rounded-full pl-1.5 pr-4 py-1.5 shadow">
+                    <div class="h-8 w-8 rounded-full bg-white text-[#1f6f54] flex items-center justify-center flex-shrink-0">${ikon('h-5 w-5')}</div>
+                    <div class="min-w-0 text-left">
+                        <p class="text-[8px] font-semibold uppercase tracking-wider text-emerald-100 leading-tight">${p.jabatan}</p>
+                        <p class="text-xs font-bold leading-tight ${kosong ? 'text-emerald-100/70 font-medium' : ''}">${nama}</p>
+                        ${wa(true)}
+                    </div>
+                </div>`;
+            }
+            if (jenis === 'seksi') {
+                return `<div class="flex items-center gap-1.5 bg-orange-50/70 border border-orange-100 rounded-xl px-2 py-1.5 min-w-0">
+                    <div class="h-6 w-6 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center flex-shrink-0">${ikon('h-3.5 w-3.5')}</div>
+                    <div class="min-w-0">
+                        <p class="text-[8px] font-semibold uppercase tracking-wide text-orange-700 leading-tight">${p.jabatan}</p>
+                        <p class="text-[10px] font-bold truncate ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
+                        ${wa(false)}
+                    </div>
+                </div>`;
+            }
+            return `<div class="bg-emerald-50 border border-emerald-100 rounded-xl px-1 py-1.5 text-center min-w-0">
+                <div class="mx-auto h-7 w-7 rounded-full bg-[#1f6f54]/10 text-[#1f6f54] flex items-center justify-center">${ikon('h-4 w-4')}</div>
+                <p class="mt-0.5 text-[8px] font-semibold uppercase tracking-wide text-emerald-700 leading-tight">${p.jabatan}</p>
+                <p class="text-[10px] font-bold truncate ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
+                ${wa(false)}
+            </div>`;
+        }
+
+        function renderPengurus() {
+            const garis = '<div class="w-px h-3 bg-emerald-300 mx-auto"></div>';
+            document.getElementById('bagan-pengurus').innerHTML = DATA_PENGURUS.map((d, i) => `
+                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 ${i > 0 ? 'mt-3' : ''}">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <span class="bg-[#e8681a] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">${d.judul}</span>
+                        <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Pengurus</span>
+                    </div>
+                    ${kartuPengurus(d.ketua, 'ketua')}${garis}
+                    <div class="grid grid-cols-3 gap-1.5">${d.inti.map(p => kartuPengurus(p, 'inti')).join('')}</div>${garis}
+                    <div class="grid grid-cols-2 gap-1.5">${d.seksi.map(p => kartuPengurus(p, 'seksi')).join('')}</div>
+                </div>`).join('');
+        }
+
+        function tampilkanHalaman(nama) {
+            document.querySelectorAll('.halaman-ipl').forEach(e => e.classList.toggle('hidden', nama !== 'ipl'));
+            document.getElementById('halaman-pengurus').classList.toggle('hidden', nama !== 'pengurus');
+            document.getElementById('halaman-kontak').classList.toggle('hidden', nama !== 'kontak');
+            const aktif = "flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white text-[#1f6f54] shadow-md";
+            const mati = "flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25";
+            ['ipl', 'pengurus', 'kontak'].forEach(k => {
+                document.getElementById('nav-' + k).className = (nama === k) ? aktif : mati;
+            });
+            window.scrollTo({ top: 0 });
+        }
+
         // Salin teks ke clipboard. Di Kodular, dikirim ke aplikasi (blok WebViewStringChange: awalan "COPY:")
         function salinTeks(teks, kunci, nama) {
             const label = document.getElementById('label-salin-' + kunci);
@@ -522,10 +650,10 @@
             
             let currentUrl = localStorage.getItem(SHEETS_URL_KEY) || "";
             if (currentUrl !== "") {
-                document.getElementById('sync-badge-status').className = "text-[10px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
+                document.getElementById('sync-badge-status').className = "text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
                 document.getElementById('sync-badge-status').innerHTML = "<span class='h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse'></span> Terhubung";
             } else {
-                document.getElementById('sync-badge-status').className = "text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
+                document.getElementById('sync-badge-status').className = "text-[9px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
                 document.getElementById('sync-badge-status').innerHTML = "⚠️ Standby";
             }
         }
@@ -661,7 +789,7 @@
                 if(arrRes.length > 0) {
                     databaseBlokMaster = arrRes;
                     matangkanDatabaseKeUI();
-                    document.getElementById('sync-badge-status').className = "text-[10px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
+                    document.getElementById('sync-badge-status').className = "text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
                     document.getElementById('sync-badge-status').innerHTML = "<span class='h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse'></span> Terhubung";
                     showToast(`Sukses memuat total ${databaseBlokMaster.length} data blok warga.`);
                 } else {
@@ -882,10 +1010,10 @@
         function bukaLaporanKlusterCerdas(prefix) {
             document.getElementById('kluster-title-letter').textContent = prefix;
 
-            // 5 bulan sebelum bulan ini, bulan ini (ke-6), lalu 6 bulan sesudahnya
+            // 9 bulan: 4 bulan sebelum, bulan ini (tengah, ke-5), 4 bulan sesudah
             const sekarang = new Date();
-            const awal = new Date(sekarang.getFullYear(), sekarang.getMonth() - 5, 1);
-            const akhir = new Date(sekarang.getFullYear(), sekarang.getMonth() + 6, 1);
+            const awal = new Date(sekarang.getFullYear(), sekarang.getMonth() - 4, 1);
+            const akhir = new Date(sekarang.getFullYear(), sekarang.getMonth() + 4, 1);
 
             let setTahun = new Set();
             databaseBlokMaster.forEach(item => {
@@ -959,17 +1087,17 @@
 
             // colgroup harus anak langsung <table>, bukan di dalam <thead>
             let colgroupHtml = `
-                <col class="w-[42px] sm:w-[65px]">
-                <col class="w-[96px] sm:w-[220px]">
+                <col class="w-[34px] sm:w-[65px]">
+                <col class="w-[80px] sm:w-[220px]">
             `;
-            urutanBulanDinamis.forEach(() => { colgroupHtml += `<col class="w-[36px] sm:w-[55px]">`; });
-            colgroupHtml += `<col class="w-[40px] sm:w-[60px]">`;
+            urutanBulanDinamis.forEach(() => { colgroupHtml += `<col class="w-[24px] sm:w-[55px]">`; });
+            colgroupHtml += `<col class="w-[34px] sm:w-[60px]">`;
             document.getElementById('kluster-colgroup').innerHTML = colgroupHtml;
 
             let headerHtml = `
                 <tr class="bg-gray-100 border-b border-gray-200 text-gray-700 font-bold text-center uppercase text-[8px] sm:text-[10px]">
                     <th class="py-2 px-0.5 border-r border-gray-200 sticky left-0 bg-gray-100 z-20 text-center shadow-sm">Kode</th>
-                    <th class="py-2 px-1 border-r border-gray-200 sticky left-[42px] sm:left-[65px] bg-gray-100 z-20 text-left shadow-sm">Nama Blok</th>
+                    <th class="py-2 px-1 border-r border-gray-200 sticky left-[34px] sm:left-[65px] bg-gray-100 z-20 text-left shadow-sm">Nama Blok</th>
             `;
             urutanBulanDinamis.forEach(b => { headerHtml += `<th class="py-2 px-0.5 border-r border-gray-200 text-center">${b.labelSingkat}</th>`; });
             headerHtml += `<th class="py-2 px-0.5 bg-emerald-50 text-emerald-800 font-black">Total</th></tr>`;
@@ -984,7 +1112,7 @@
                 
                 let rowHtml = `
                     <td class="py-1.5 px-0.5 border-r border-gray-200 text-center font-mono font-bold bg-gray-100 sticky left-0 z-10 shadow-sm">${unit.id_kode}</td>
-                    <td class="py-1.5 px-1 border-r border-gray-200 text-left font-bold bg-white sticky left-[42px] sm:left-[65px] z-10 shadow-sm overflow-hidden truncate whitespace-nowrap max-w-[96px] sm:max-w-[220px] text-gray-900">${unit.nama_blok}</td>
+                    <td class="py-1.5 px-1 border-r border-gray-200 text-left font-bold bg-white sticky left-[34px] sm:left-[65px] z-10 shadow-sm overflow-hidden truncate whitespace-nowrap max-w-[80px] sm:max-w-[220px] text-gray-900">${unit.nama_blok}</td>
                 `;
                 let lunasCount = 0;
                 urutanBulanDinamis.forEach(b => {
