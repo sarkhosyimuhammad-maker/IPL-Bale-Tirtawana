@@ -496,29 +496,25 @@
 
         // ===== DATA PENGURUS RW 009 — isi nama (dan nomor WA jika ada) di sini =====
         const DATA_PENGURUS = (function () {
-            // Struktur yang sama untuk RW dan tiap RT. Isi nama / wa (opsional) pada tiap jabatan.
-            const susunan = (judul, sebutan) => ({
+            // Tiap unit: Ketua, Sekretaris, Bendahara (+ seksi bila ada). wa = nomor WhatsApp (opsional).
+            const isi = (judul, ketua, sekretaris, bendahara, seksi) => ({
                 judul: judul,
-                ketua: { jabatan: "Ketua " + sebutan, nama: "", wa: "" },
+                ketua: { jabatan: "Ketua " + judul, nama: ketua, wa: "" },
                 inti: [
-                    { jabatan: "Wakil Ketua", nama: "", wa: "" },
-                    { jabatan: "Sekretaris", nama: "", wa: "" },
-                    { jabatan: "Bendahara", nama: "", wa: "" }
+                    { jabatan: "Sekretaris", nama: sekretaris, wa: "" },
+                    { jabatan: "Bendahara", nama: bendahara, wa: "" }
                 ],
-                seksi: [
-                    { jabatan: "Seksi Keamanan", nama: "", wa: "" },
-                    { jabatan: "Seksi Kebersihan & Lingkungan", nama: "", wa: "" },
-                    { jabatan: "Seksi Sosial & Kemasyarakatan", nama: "", wa: "" },
-                    { jabatan: "Seksi Humas & Pembangunan", nama: "", wa: "" }
-                ]
+                seksi: seksi || []
             });
-            const rw = susunan("RW 009", "RW 009");
-            rw.inti[2].wa = "081319716737"; // nomor WA Bendahara RW (sama dengan kontak IPL)
+            const rw = isi("RW 009", "Ali M. Daeng", "Destika Cahyana", "Muhammad Sarkhosyi", [
+                { jabatan: "Seksi Keamanan", nama: "Wawang Nugroho", wa: "0895622982662" } // nomor sama dengan kontak Keamanan
+            ]);
+            rw.inti[1].wa = "081319716737"; // nomor WA Bendahara RW (sama dengan kontak IPL)
             return [
                 rw,
-                susunan("RT 001", "RT 001"),
-                susunan("RT 002", "RT 002"),
-                susunan("RT 003", "RT 003")
+                isi("RT 001", "Endro Artono", "Aris Asroni", "Adhik Ruby Dano Achmad"),
+                isi("RT 002", "Farohaji Kurniawan", "Jatayu Jiwanda DL", "Antonius Pribadi"),
+                isi("RT 003", "Tulus Dwinanto", "Ervan Arizki Setiawan", "Samma Ditthi")
             ];
         })();
 
@@ -556,8 +552,8 @@
                 : "";
 
             if (jenis === 'ketua') {
-                return `<div class="mx-auto w-max max-w-full flex items-center gap-2 bg-gradient-to-r from-[#1f6f54] to-[#2f8f6b] text-white rounded-full pl-1.5 pr-4 py-1.5 shadow">
-                    <div class="h-8 w-8 rounded-full bg-white text-[#1f6f54] flex items-center justify-center flex-shrink-0">${ikon('h-5 w-5')}</div>
+                return `<div class="mx-auto w-max max-w-full flex items-center gap-2 bg-gradient-to-r from-[#1f6f54] to-[#2f8f6b] text-white rounded-full pl-1 pr-4 py-1 shadow">
+                    <div class="h-7 w-7 rounded-full bg-white text-[#1f6f54] flex items-center justify-center flex-shrink-0">${ikon('h-5 w-5')}</div>
                     <div class="min-w-0 text-left">
                         <p class="text-[8px] font-semibold uppercase tracking-wider text-emerald-100 leading-tight">${p.jabatan}</p>
                         <p class="text-xs font-bold leading-tight ${kosong ? 'text-emerald-100/70 font-medium' : ''}">${nama}</p>
@@ -570,30 +566,33 @@
                     <div class="h-6 w-6 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center flex-shrink-0">${ikon('h-3.5 w-3.5')}</div>
                     <div class="min-w-0">
                         <p class="text-[8px] font-semibold uppercase tracking-wide text-orange-700 leading-tight">${p.jabatan}</p>
-                        <p class="text-[10px] font-bold truncate ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
+                        <p class="text-[10px] font-bold leading-tight break-words ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
                         ${wa(false)}
                     </div>
                 </div>`;
             }
-            return `<div class="bg-emerald-50 border border-emerald-100 rounded-xl px-1 py-1.5 text-center min-w-0">
-                <div class="mx-auto h-7 w-7 rounded-full bg-[#1f6f54]/10 text-[#1f6f54] flex items-center justify-center">${ikon('h-4 w-4')}</div>
-                <p class="mt-0.5 text-[8px] font-semibold uppercase tracking-wide text-emerald-700 leading-tight">${p.jabatan}</p>
-                <p class="text-[10px] font-bold truncate ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
-                ${wa(false)}
+            return `<div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-100 rounded-xl px-1.5 py-1 min-w-0">
+                <div class="h-6 w-6 rounded-full bg-[#1f6f54]/10 text-[#1f6f54] flex items-center justify-center flex-shrink-0">${ikon('h-3.5 w-3.5')}</div>
+                <div class="min-w-0 text-left">
+                    <p class="text-[8px] font-semibold uppercase tracking-wide text-emerald-700 leading-tight">${p.jabatan}</p>
+                    <p class="text-[10px] font-bold leading-tight break-words ${kosong ? 'text-gray-400 font-medium' : 'text-gray-800'}">${nama}</p>
+                    ${wa(false)}
+                </div>
             </div>`;
         }
 
         function renderPengurus() {
-            const garis = '<div class="w-px h-3 bg-emerald-300 mx-auto"></div>';
+            const garis = '<div class="w-px h-2 bg-emerald-300 mx-auto"></div>';
             document.getElementById('bagan-pengurus').innerHTML = DATA_PENGURUS.map((d, i) => `
-                <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100 ${i > 0 ? 'mt-3' : ''}">
-                    <div class="flex items-center justify-center gap-2 mb-2">
-                        <span class="bg-[#e8681a] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full">${d.judul}</span>
-                        <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Pengurus</span>
+                <div class="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 ${i > 0 ? 'mt-2' : ''}">
+                    <div class="flex justify-center mb-1">
+                        <span class="bg-[#e8681a] text-white text-[9px] font-black px-3 py-0.5 rounded-full">${d.judul}</span>
                     </div>
                     ${kartuPengurus(d.ketua, 'ketua')}${garis}
-                    <div class="grid grid-cols-3 gap-1.5">${d.inti.map(p => kartuPengurus(p, 'inti')).join('')}</div>${garis}
-                    <div class="grid grid-cols-2 gap-1.5">${d.seksi.map(p => kartuPengurus(p, 'seksi')).join('')}</div>
+                    <div class="grid grid-cols-2 gap-1.5">${d.inti.map(p => kartuPengurus(p, 'inti')).join('')}</div>
+                    ${d.seksi.length ? garis + (d.seksi.length === 1
+                        ? `<div class="mx-auto" style="width:calc(50% - 3px)">${kartuPengurus(d.seksi[0], 'inti')}</div>`
+                        : `<div class="grid grid-cols-2 gap-1.5">${d.seksi.map(p => kartuPengurus(p, 'inti')).join('')}</div>`) : ''}
                 </div>`).join('');
         }
 
