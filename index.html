@@ -449,6 +449,8 @@
         window.onload = function() {
             renderPengurus();
             renderKontak();
+            renderDokumen();
+            muatDokumenDariSheets();
             let savedUrl = localStorage.getItem(SHEETS_URL_KEY);
             
             if (typeof DEFAULT_SHEETS_URL !== "undefined" && DEFAULT_SHEETS_URL !== "") {
@@ -519,6 +521,135 @@
         })();
 
 
+
+        // ===== DOKUMEN WARGA (PDF) — tiap dokumen ditaruh di bawah RW / RT-nya =====
+        // unit: "RW 009" / "RT 001" / "RT 002" / "RT 003". url: nama file PDF di folder halaman ini
+        // (mis. "dokumen/sk-rw-009.pdf") atau tautan penuh (mis. tautan Google Drive).
+        let DOKUMEN_WARGA = [
+            // { unit: "RW 009", judul: "SK Pengurus RW 009", ket: "Surat Keputusan kepengurusan", url: "dokumen/sk-rw-009.pdf" },
+            // { unit: "RT 001", judul: "Surat Pengantar RT 001", ket: "Cetak lalu tanda tangan Ketua RT", url: "dokumen/pengantar-rt001.pdf" }
+        ];
+
+        // ===== Dokumen dari Google Sheets (diisi admin tanpa mengubah kode) =====
+        // Tab "Dokumen" dengan kolom: Unit | Judul | Keterangan | Link (Unit diisi RW 009 / RT 001 / RT 002 / RT 003).
+        // Publikasikan tab itu sebagai CSV lalu tempel tautannya di bawah. Kosongkan jika memakai daftar manual.
+        const DOKUMEN_SHEETS_URL = "";
+
+        // ===== Atau: tiap RW / RT punya Google Sheets sendiri (akun masing-masing) =====
+        // Di Sheets mereka cukup 3 kolom: Judul | Keterangan | Link. Tempel tautan CSV masing-masing di sini.
+        const DOKUMEN_SHEETS_PER_UNIT = {
+            "RW 009": "",
+            "RT 001": "",
+            "RT 002": "",
+            "RT 003": ""
+        };
+        const DOKUMEN_MANUAL = DOKUMEN_WARGA.slice(); // daftar manual di atas tetap dipakai
+
+        // ===== Cara termudah: satu tautan FOLDER Google Drive per RW / RT =====
+        // Admin cukup mengunggah PDF ke foldernya; tidak perlu Sheets. Folder harus diatur
+        // "Siapa saja yang memiliki link" (Pelihat). Kosongkan "" jika belum ada.
+        const DOKUMEN_FOLDER_PER_UNIT = {
+            "RW 009": "https://drive.google.com/drive/folders/10VLOJcnlAIzcXee84x7ddBW0YMmgacVH?usp=sharing",
+            "RT 001": "",
+            "RT 002": "",
+            "RT 003": ""
+        };
+
+        const normUnit = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+        function bacaCsvSederhana(teks) {
+            const baris = []; let sel = "", row = [], kutip = false;
+            for (let i = 0; i < teks.length; i++) {
+                const c = teks[i], n = teks[i + 1];
+                if (c === '"') { if (kutip && n === '"') { sel += '"'; i++; } else kutip = !kutip; }
+                else if (c === ',' && !kutip) { row.push(sel); sel = ""; }
+                else if ((c === '\n' || c === '\r') && !kutip) {
+                    if (c === '\r' && n === '\n') i++;
+                    row.push(sel); sel = ""; baris.push(row); row = [];
+                } else sel += c;
+            }
+            if (sel !== "" || row.length) { row.push(sel); baris.push(row); }
+            return baris;
+        }
+
+        function muatDokumenDariSheets() {
+            const ambil = (base) => fetch(base + (base.includes("?") ? "&" : "?") + "t=" + Date.now())
+                .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+                .then(teks => { if (teks.includes("<!DOCTYPE html>")) throw new Error(); return bacaCsvSederhana(teks); });
+            const tugas = [];
+
+            // a) Satu Sheets bersama: Unit | Judul | Keterangan | Link
+            if (DOKUMEN_SHEETS_URL) {
+                tugas.push(ambil(DOKUMEN_SHEETS_URL).then(baris => baris
+                    .map(r => ({ unit: (r[0] || "").trim(), judul: (r[1] || "").trim(), ket: (r[2] || "").trim(), url: (r[3] || "").trim() }))
+                    .filter(d => d.unit && d.judul && d.url && normUnit(d.unit) !== "unit")));
+            }
+            // b) Sheets milik tiap RW / RT: Judul | Keterangan | Link
+            Object.keys(DOKUMEN_SHEETS_PER_UNIT).forEach(unit => {
+                const u = DOKUMEN_SHEETS_PER_UNIT[unit];
+                if (!u) return;
+                tugas.push(ambil(u).then(baris => baris
+                    .map(r => ({ unit: unit, judul: (r[0] || "").trim(), ket: (r[1] || "").trim(), url: (r[2] || "").trim() }))
+                    .filter(d => d.judul && d.url && normUnit(d.judul) !== "judul")));
+            });
+            if (tugas.length === 0) return;
+
+            // Satu sumber gagal tidak membatalkan sumber lain
+            Promise.allSettled(tugas).then(hasil => {
+                let gabung = DOKUMEN_MANUAL.slice();
+                hasil.forEach(x => { if (x.status === "fulfilled") gabung = gabung.concat(x.value); });
+                DOKUMEN_WARGA = gabung;
+                renderDokumen();
+            });
+        }
+
+        // Isi daftar dokumen di tiap unit (tanpa menutup kotak yang sedang terbuka)
+        function renderDokumen() {
+            const ikonPdf = '<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6H6zm7 1.5L18.5 9H13V3.5zM8 13h8v1.6H8V13zm0 3.2h8v1.6H8v-1.6z"/></svg>';
+            DATA_PENGURUS.forEach((u, idx) => {
+                const wadah = document.getElementById('dok-list-' + idx);
+                const badge = document.getElementById('dok-n-' + idx);
+                if (!wadah) return;
+                const item = DOKUMEN_WARGA.map((d, i) => ({ d, i })).filter(x => normUnit(x.d.unit) === normUnit(u.judul));
+                const kunciFolder = Object.keys(DOKUMEN_FOLDER_PER_UNIT).find(k => normUnit(k) === normUnit(u.judul));
+                const urlFolder = kunciFolder ? DOKUMEN_FOLDER_PER_UNIT[kunciFolder] : "";
+                const barisFolder = urlFolder ? `
+                        <div class="flex items-center gap-1.5 rounded-lg bg-orange-50/70 border border-orange-100 px-2 py-1">
+                            <div class="h-5 w-5 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center flex-shrink-0"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z"/></svg></div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] font-bold text-gray-800 leading-tight">Folder Dokumen ${u.judul}</p>
+                                <p class="text-[8px] text-gray-500 leading-tight">Semua dokumen ${u.judul}</p>
+                            </div>
+                            <button onclick="bukaTautan('${urlFolder}')" class="flex-shrink-0 bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button>
+                        </div>` : "";
+                const jumlah = item.length + (urlFolder ? 1 : 0);
+                if (badge) badge.textContent = jumlah ? jumlah : "";
+                wadah.innerHTML = jumlah === 0
+                    ? '<p class="text-[10px] text-gray-400 text-center py-1">Belum ada dokumen.</p>'
+                    : barisFolder + item.map(x => `
+                        <div class="flex items-center gap-1.5 rounded-lg bg-orange-50/70 border border-orange-100 px-2 py-1">
+                            <div class="h-5 w-5 rounded-full bg-orange-100 text-[#c2410c] flex items-center justify-center flex-shrink-0">${ikonPdf}</div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[10px] font-bold text-gray-800 leading-tight break-words">${x.d.judul}</p>
+                                ${x.d.ket ? `<p class="text-[8px] text-gray-500 leading-tight">${x.d.ket}</p>` : ''}
+                            </div>
+                            <button onclick="bukaDokumen(${x.i})" class="flex-shrink-0 bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button>
+                        </div>`).join('');
+            });
+        }
+
+        function bukaDokumen(i) { bukaTautan(DOKUMEN_WARGA[i].url); }
+
+        function bukaTautan(alamat) {
+            const url = new URL(alamat, window.location.href).href;
+            // Aplikasi Kodular: minta aplikasi membuka tautan (blok WebViewStringChange, awalan "OPEN:")
+            if (window.AppInventor && typeof window.AppInventor.setWebViewString === "function") {
+                window.AppInventor.setWebViewString("OPEN:" + url);
+                return;
+            }
+            window.open(url, "_blank") || (window.location.href = url);
+        }
+
         // ===== KONTAK PENTING — isi nomor telepon pada tiap baris =====
         const KONTAK_PENTING = [
             { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true },
@@ -583,6 +714,7 @@
 
         function renderPengurus() {
             const garis = '<div class="w-px h-2 bg-emerald-300 mx-auto"></div>';
+            const chevron = '<svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>';
             document.getElementById('bagan-pengurus').innerHTML = DATA_PENGURUS.map((d, i) => `
                 <div class="bg-white p-2 rounded-2xl shadow-sm border border-gray-100 ${i > 0 ? 'mt-2' : ''}">
                     <div class="flex justify-center mb-1">
@@ -593,7 +725,15 @@
                     ${d.seksi.length ? garis + (d.seksi.length === 1
                         ? `<div class="mx-auto" style="width:calc(50% - 3px)">${kartuPengurus(d.seksi[0], 'inti')}</div>`
                         : `<div class="grid grid-cols-2 gap-1.5">${d.seksi.map(p => kartuPengurus(p, 'inti')).join('')}</div>`) : ''}
+                    <details class="group mt-1.5 rounded-lg border border-orange-100 overflow-hidden">
+                        <summary class="list-none cursor-pointer flex items-center justify-between gap-2 bg-orange-50/70 px-2 py-1 text-[10px] font-bold text-[#c2410c] [&::-webkit-details-marker]:hidden">
+                            <span>📄 Dokumen ${d.judul} <span id="dok-n-${i}" class="ml-0.5 text-[9px] font-black bg-[#c2410c] text-white rounded-full px-1.5 empty:hidden"></span></span>
+                            ${chevron}
+                        </summary>
+                        <div id="dok-list-${i}" class="p-1.5 space-y-1 bg-white"></div>
+                    </details>
                 </div>`).join('');
+            renderDokumen();
         }
 
         function tampilkanHalaman(nama) {
@@ -656,6 +796,7 @@
                 tombol.classList.add('sedang-segar');
                 setTimeout(() => tombol.classList.remove('sedang-segar'), 1600);
             }
+            muatDokumenDariSheets();
             let savedUrl = localStorage.getItem(SHEETS_URL_KEY);
             if (savedUrl) {
                 let hancurkanCacheUrl = savedUrl + (savedUrl.includes("?") ? "&" : "?") + "t=" + new Date().getTime();
