@@ -210,26 +210,19 @@
 
 
         <!-- ==================== KONFIRMASI PEMBAYARAN VIA WHATSAPP ==================== -->
-        <section id="section-wa" class="halaman-ipl mt-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                <h3 class="text-xs font-black text-gray-700 mb-1.5 uppercase tracking-wider">KONFIRMASI PEMBAYARAN</h3>
-                <p class="text-[10px] text-gray-500 mt-0.5">Transfer IPL ke rekening berikut, lalu kirim bukti pembayaran ke WhatsApp Bendahara RW.</p>
-                <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1.5">
-                    <div class="min-w-0">
-                        <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">Bank BCA</p>
-                        <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">497</span><span class="inline-block mr-1.5">231</span><span class="inline-block">1468</span></p>
-                    </div>
-                    <button onclick="salinTeks('4972311468','norek','Nomor rekening BCA')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
-                        <span id="label-salin-norek">Salin</span>
-                    </button>
+        <section id="section-wa" class="halaman-ipl mt-3">
+            <div class="bg-white px-3 py-2 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-[10px] font-black text-gray-700 uppercase tracking-wider">KONFIRMASI PEMBAYARAN</h3>
+                <p class="text-[9px] text-gray-500">Transfer IPL, lalu kirim bukti ke WhatsApp Bendahara RW.</p>
+
+                <div class="mt-1.5 flex items-center justify-between gap-2 rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1">
+                    <p class="text-[10px] text-gray-600 whitespace-nowrap"><span class="font-semibold text-emerald-700">BCA</span> <span class="font-bold text-gray-800 ml-1"><span class="inline-block mr-1">497</span><span class="inline-block mr-1">231</span><span class="inline-block">1468</span></span></p>
+                    <button onclick="salinTeks('4972311468','norek','Nomor rekening BCA')" class="flex-shrink-0 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[9px] font-semibold w-[60px] py-0.5 text-center rounded-full"><span id="label-salin-norek">Salin</span></button>
                 </div>
-                <div class="mt-1.5 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 border border-emerald-100 px-2.5 py-1.5">
-                    <div class="min-w-0">
-                        <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">WhatsApp Bendahara RW</p>
-                        <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">0813</span><span class="inline-block mr-1.5">1971</span><span class="inline-block">6737</span></p>
-                    </div>
-                    <div class="flex items-center gap-1.5 flex-shrink-0"><button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.')" class="flex-shrink-0 inline-flex items-center bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">Chat WA</button></div>
+
+                <div class="mt-1 flex items-center justify-between gap-2 rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1">
+                    <p class="text-[10px] text-gray-600 whitespace-nowrap"><span class="font-semibold text-emerald-700">WA</span> <span class="font-bold text-gray-800 ml-1">0813 1971 6737</span></p>
+                    <button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.')" class="flex-shrink-0 bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold w-[60px] py-0.5 text-center rounded-full">Chat WA</button>
                 </div>
             </div>
         </section>
@@ -335,8 +328,7 @@
                 </div>
             </div>
             
-            <div class="bg-gray-50 px-4 py-2 border-t border-gray-100 flex-shrink-0 flex justify-between items-center gap-2">
-                <button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.\nKode: '+blokAktifDiModal.id_kode+'\nBlok: '+blokAktifDiModal.nama_blok)" class="px-3 py-1.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-full transition-colors">Chat WA Bendahara RW</button>
+            <div class="bg-gray-50 px-4 py-2 border-t border-gray-100 flex-shrink-0 flex justify-end items-center gap-2">
                 <button onclick="closeModal()" class="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg transition-colors">
                     Tutup
                 </button>
@@ -663,8 +655,7 @@
 
         // ===== KONTAK PENTING — isi nomor telepon pada tiap baris =====
         const KONTAK_PENTING = [
-            { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true },
-            { judul: "Administrasi", ket: "Surat pengantar, domisili, dan urusan administrasi warga", nomor: "0813-1971-6737", darurat: false }
+            { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true }
         ];
 
         function renderKontak() {
