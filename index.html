@@ -229,10 +229,10 @@
                         <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">WhatsApp Bendahara RW</p>
                         <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">0813</span><span class="inline-block mr-1.5">1971</span><span class="inline-block">6737</span></p>
                     </div>
-                    <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
+                    <div class="flex items-center gap-1.5 flex-shrink-0"><button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
                         <span id="label-salin-wa">Salin</span>
-                    </button>
+                    </button><button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.')" class="flex-shrink-0 inline-flex items-center bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">Chat WA</button></div>
                 </div>
             </div>
         </section>
@@ -272,6 +272,14 @@
             </details>
         </section>
     </main>
+
+    <!-- Tombol WhatsApp melayang (bulat) -->
+    <button onclick="bukaWA('081319716737','Halo, saya warga Bale Tirtawana.')" aria-label="Chat WhatsApp" title="Chat WhatsApp"
+            class="fixed bottom-5 right-4 z-40 h-14 w-14 rounded-full bg-[#1f7a5a] hover:bg-[#186247] active:scale-95 text-white shadow-xl ring-2 ring-white/70 flex items-center justify-center transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24s8.24 3.7 8.24 8.24-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z"/>
+        </svg>
+    </button>
 
     <!-- ==================== MODAL 1: DETAIL INDIVIDU WARGA ==================== -->
     <div id="detail-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm">
@@ -549,7 +557,7 @@
         // Admin cukup mengunggah PDF ke foldernya; tidak perlu Sheets. Folder harus diatur
         // "Siapa saja yang memiliki link" (Pelihat). Kosongkan "" jika belum ada.
         const DOKUMEN_FOLDER_PER_UNIT = {
-            "RW 009": "https://drive.google.com/drive/folders/10VLOJcnlAIzcXee84x7ddBW0YMmgacVH?usp=sharing",
+            "RW 009": "",
             "RT 001": "",
             "RT 002": "",
             "RT 003": ""
@@ -620,7 +628,7 @@
                                 <p class="text-[10px] font-bold text-gray-800 leading-tight">Folder Dokumen ${u.judul}</p>
                                 <p class="text-[8px] text-gray-500 leading-tight">Semua dokumen ${u.judul}</p>
                             </div>
-                            <button onclick="bukaTautan('${urlFolder}')" class="flex-shrink-0 bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button>
+                            <div class="flex items-center gap-1 flex-shrink-0"><button onclick="bukaTautan('${urlFolder}')" class="bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button><button onclick="salinTeks('${urlFolder}','tf','Tautan folder')" class="bg-white border border-[#c2410c] text-[#c2410c] active:scale-95 text-[9px] font-semibold px-2 py-0.5 rounded-full">Salin</button></div>
                         </div>` : "";
                 const jumlah = item.length + (urlFolder ? 1 : 0);
                 if (badge) badge.textContent = jumlah ? jumlah : "";
@@ -633,12 +641,18 @@
                                 <p class="text-[10px] font-bold text-gray-800 leading-tight break-words">${x.d.judul}</p>
                                 ${x.d.ket ? `<p class="text-[8px] text-gray-500 leading-tight">${x.d.ket}</p>` : ''}
                             </div>
-                            <button onclick="bukaDokumen(${x.i})" class="flex-shrink-0 bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button>
+                            <div class="flex items-center gap-1 flex-shrink-0"><button onclick="bukaDokumen(${x.i})" class="bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[9px] font-semibold px-2.5 py-0.5 rounded-full">Buka</button><button onclick="salinTeks(DOKUMEN_WARGA[${x.i}].url,'td','Tautan dokumen')" class="bg-white border border-[#c2410c] text-[#c2410c] active:scale-95 text-[9px] font-semibold px-2 py-0.5 rounded-full">Salin</button></div>
                         </div>`).join('');
             });
         }
 
         function bukaDokumen(i) { bukaTautan(DOKUMEN_WARGA[i].url); }
+
+        function bukaWA(nomor, pesan) {
+            // 08xxxx -> 628xxxx, lalu buka lewat bukaTautan (di Kodular: blok OPEN:)
+            const n = String(nomor).replace(/\D/g, '').replace(/^0/, '62');
+            bukaTautan('https://wa.me/' + n + '?text=' + encodeURIComponent(pesan || ''));
+        }
 
         function bukaTautan(alamat) {
             const url = new URL(alamat, window.location.href).href;
@@ -669,7 +683,7 @@
                                 <p class="text-[9px] text-gray-500 leading-tight">${k.ket}</p>
                                 <p class="text-xs font-bold whitespace-nowrap ${k.nomor ? 'text-gray-800' : 'text-gray-400 font-medium'}">${k.nomor || 'Nomor belum diisi'}</p>
                             </div>
-                            ${k.nomor ? `<button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="flex-shrink-0 inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button>` : ''}
+                            ${k.nomor ? `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button><button onclick="bukaWA('${k.nomor}','Halo, saya warga Bale Tirtawana, ingin menghubungi ${k.judul}.')" class="inline-flex items-center bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">Chat WA</button></div>` : ''}
                         </div>`).join('')}
                 </div>`;
         }
@@ -679,7 +693,7 @@
             const nama = kosong ? "Belum diisi" : p.nama;
             const ikon = (u) => `<svg xmlns="http://www.w3.org/2000/svg" class="${u}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2c-4 0-7.5 2-7.5 5v1.5h15V19c0-3-3.5-5-7.5-5z"/></svg>`;
             const wa = (gelap) => p.wa
-                ? `<button onclick="salinTeks('${p.wa}','pg-${p.wa}','Nomor WA ${p.jabatan}')" class="block mt-0.5 text-[8px] font-semibold underline ${gelap ? 'text-emerald-100' : 'text-emerald-700'}"><span id="label-salin-pg-${p.wa}">Salin WA</span></button>`
+                ? `<span class="flex gap-2 mt-0.5 text-[8px] font-semibold underline ${gelap ? 'text-emerald-100' : 'text-emerald-700'}"><button onclick="salinTeks('${p.wa}','pg-${p.wa}','Nomor WA ${p.jabatan}')"><span id="label-salin-pg-${p.wa}">Salin WA</span></button><button onclick="bukaWA('${p.wa}','Halo, saya warga Bale Tirtawana.')">Chat WA</button></span>`
                 : "";
 
             if (jenis === 'ketua') {
