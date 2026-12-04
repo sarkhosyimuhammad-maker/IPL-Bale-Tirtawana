@@ -100,7 +100,7 @@
     <main class="max-w-4xl mx-auto px-3 mt-4">
         
         <!-- Notifikasi Kustom -->
-        <div id="toast-notification" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 transition-all duration-300 z-50">
+        <div id="toast-notification" class="hidden fixed bottom-44 right-5 left-5 sm:left-auto bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 transition-all duration-300 z-50">
             <span id="toast-message" class="text-sm font-medium">Pesan di sini</span>
             <button onclick="dismissToast()" class="text-gray-400 hover:text-white font-bold text-lg">&times;</button>
         </div>
@@ -229,10 +229,7 @@
                         <p class="text-[9px] font-semibold text-emerald-700 uppercase tracking-wider">WhatsApp Bendahara RW</p>
                         <p class="text-xs font-bold text-gray-800 whitespace-nowrap"><span class="inline-block mr-1.5">0813</span><span class="inline-block mr-1.5">1971</span><span class="inline-block">6737</span></p>
                     </div>
-                    <div class="flex items-center gap-1.5 flex-shrink-0"><button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="flex-shrink-0 inline-flex items-center gap-1 bg-[#1f6f54] hover:bg-[#185a44] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>
-                        <span id="label-salin-wa">Salin</span>
-                    </button><button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.')" class="flex-shrink-0 inline-flex items-center bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">Chat WA</button></div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0"><button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.')" class="flex-shrink-0 inline-flex items-center bg-[#c2410c] hover:bg-[#9a3412] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm transition">Chat WA</button></div>
                 </div>
             </div>
         </section>
@@ -275,7 +272,7 @@
 
     <!-- Tombol WhatsApp melayang (bulat) -->
     <button onclick="bukaWA('081319716737','Halo, saya warga Bale Tirtawana.')" aria-label="Chat WhatsApp" title="Chat WhatsApp"
-            class="fixed bottom-5 right-4 z-40 h-14 w-14 rounded-full bg-[#1f7a5a] hover:bg-[#186247] active:scale-95 text-white shadow-xl ring-2 ring-white/70 flex items-center justify-center transition">
+            class="fixed bottom-24 right-4 z-40 h-11 w-11 rounded-full bg-[#1f7a5a] hover:bg-[#186247] active:scale-95 text-white shadow-xl ring-2 ring-white/70 flex items-center justify-center transition">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24s8.24 3.7 8.24 8.24-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z"/>
         </svg>
@@ -339,7 +336,7 @@
             </div>
             
             <div class="bg-gray-50 px-4 py-2 border-t border-gray-100 flex-shrink-0 flex justify-between items-center gap-2">
-                <button onclick="salinTeks('081319716737','wa','Nomor WhatsApp')" class="px-3 py-1.5 bg-[#1f6f54] hover:bg-[#185a44] text-white text-xs font-semibold rounded-full transition-colors">Salin WA Bendahara RW</button>
+                <button onclick="bukaWA('081319716737','Halo, saya ingin konfirmasi pembayaran IPL Bale Tirtawana.\nKode: '+blokAktifDiModal.id_kode+'\nBlok: '+blokAktifDiModal.nama_blok)" class="px-3 py-1.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-full transition-colors">Chat WA Bendahara RW</button>
                 <button onclick="closeModal()" class="px-4 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg transition-colors">
                     Tutup
                 </button>
@@ -1424,7 +1421,7 @@
             const toast = document.getElementById('toast-notification');
             if(!toast) return;
             document.getElementById('toast-message').textContent = message;
-            toast.className = `fixed bottom-24 right-5 left-5 sm:left-auto ${isError ? 'bg-red-600' : 'bg-gray-900'} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 z-50`;
+            toast.className = `fixed bottom-44 right-5 left-5 sm:left-auto ${isError ? 'bg-red-600' : 'bg-gray-900'} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 z-50`;
             toast.classList.remove('hidden'); setTimeout(() => { toast.classList.add('hidden'); }, 4000);
         }
         
