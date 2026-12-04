@@ -92,7 +92,7 @@
         <nav class="max-w-4xl mx-auto px-4 pb-3 grid grid-cols-3 gap-2">
             <button id="nav-ipl" onclick="tampilkanHalaman('ipl')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white text-[#1f6f54] shadow-md"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-2.5v9h-5v-6h-3v6h-5v-9H3z"/></svg><span>IPL</span></button>
             <button id="nav-pengurus" onclick="tampilkanHalaman('pengurus')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 100-6 3 3 0 000 6zm-8 0a3 3 0 100-6 3 3 0 000 6zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.2.9 2 2 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5z"/></svg><span>Pengurus RW &amp; RT</span></button>
-            <button id="nav-kontak" onclick="tampilkanHalaman('kontak')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg><span>Hubungi Kami</span></button>
+            <button id="nav-kontak" onclick="tampilkanHalaman('kontak')" class="flex items-center justify-center gap-1.5 rounded-xl py-1.5 px-1 text-[11px] font-bold leading-tight transition bg-white/15 text-white ring-1 ring-white/30 hover:bg-white/25"><svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg><span>Kontak</span></button>
         </nav>
     </header>
 
@@ -100,7 +100,7 @@
     <main class="max-w-4xl mx-auto px-3 mt-4">
         
         <!-- Notifikasi Kustom -->
-        <div id="toast-notification" class="hidden fixed bottom-44 right-5 left-5 sm:left-auto bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 transition-all duration-300 z-50">
+        <div id="toast-notification" class="hidden fixed bottom-5 right-5 left-5 sm:left-auto bg-gray-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 transition-all duration-300 z-50">
             <span id="toast-message" class="text-sm font-medium">Pesan di sini</span>
             <button onclick="dismissToast()" class="text-gray-400 hover:text-white font-bold text-lg">&times;</button>
         </div>
@@ -262,14 +262,6 @@
             </details>
         </section>
     </main>
-
-    <!-- Tombol WhatsApp melayang (bulat) -->
-    <button onclick="bukaWA('081319716737','Halo, saya warga Bale Tirtawana.')" aria-label="Chat WhatsApp" title="Chat WhatsApp"
-            class="fixed bottom-24 right-4 z-40 h-11 w-11 rounded-full bg-[#1f7a5a] hover:bg-[#186247] active:scale-95 text-white shadow-xl ring-2 ring-white/70 flex items-center justify-center transition">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 01-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24s8.24 3.7 8.24 8.24-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.4-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07s.89 2.4 1.01 2.56c.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.23-.16-.48-.29z"/>
-        </svg>
-    </button>
 
     <!-- ==================== MODAL 1: DETAIL INDIVIDU WARGA ==================== -->
     <div id="detail-modal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-50 p-2 sm:p-4 backdrop-blur-sm">
@@ -506,9 +498,8 @@
                 seksi: seksi || []
             });
             const rw = isi("RW 009", "Ali M. Daeng", "Destika Cahyana", "Muhammad Sarkhosyi", [
-                { jabatan: "Seksi Keamanan", nama: "Wawang Nugroho", wa: "0895622982662" } // nomor sama dengan kontak Keamanan
+                { jabatan: "Seksi Keamanan", nama: "Wawang Nugroho", wa: "" }
             ]);
-            rw.inti[1].wa = "081319716737"; // nomor WA Bendahara RW (sama dengan kontak IPL)
             return [
                 rw,
                 isi("RT 001", "Endro Artono", "Aris Asroni", "Adhik Ruby Dano Achmad"),
@@ -662,7 +653,7 @@
             const ikonTelp = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
             document.getElementById('kontak-penting').innerHTML = `
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
-                    <h3 class="text-xs font-black text-gray-700 uppercase tracking-wider mb-1.5">HUBUNGI KAMI</h3>
+                    <h3 class="text-xs font-black text-gray-700 uppercase tracking-wider mb-1.5">KONTAK</h3>
                     ${KONTAK_PENTING.map((k, i) => `
                         <div class="mt-1.5 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border ${k.darurat ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}">
                             <div class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 ${k.darurat ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}">${ikonTelp}</div>
@@ -1412,7 +1403,7 @@
             const toast = document.getElementById('toast-notification');
             if(!toast) return;
             document.getElementById('toast-message').textContent = message;
-            toast.className = `fixed bottom-44 right-5 left-5 sm:left-auto ${isError ? 'bg-red-600' : 'bg-gray-900'} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 z-50`;
+            toast.className = `fixed bottom-5 right-5 left-5 sm:left-auto ${isError ? 'bg-red-600' : 'bg-gray-900'} text-white px-4 py-3 rounded-xl shadow-2xl flex items-center justify-between space-x-4 z-50`;
             toast.classList.remove('hidden'); setTimeout(() => { toast.classList.add('hidden'); }, 4000);
         }
         
