@@ -8,6 +8,8 @@
     <script>
         // MASUKKAN LINK CSV GOOGLE SHEETS ANDA PERMANEN DI SINI
         const DEFAULT_SHEETS_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT2t-ise09YdP7oo9IkOW-tDO2CHVKIrbM7zDPyO7USWUgY2q380DqKWslxZW_mJA/pub?output=csv"; 
+        // Tab "Daftar Blok" (data tetap seluruh blok dari Accurate), dibaca dari file Sheets yang sama
+        const MASTER_BLOK_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT2t-ise09YdP7oo9IkOW-tDO2CHVKIrbM7zDPyO7USWUgY2q380DqKWslxZW_mJA/pub?gid=1451028328&single=true&output=csv";
     </script>
 
     <!-- Favicon: logo Bale Tirtawana (vektor) -->
@@ -537,7 +539,7 @@
         // Admin cukup mengunggah PDF ke foldernya; tidak perlu Sheets. Folder harus diatur
         // "Siapa saja yang memiliki link" (Pelihat). Kosongkan "" jika belum ada.
         const DOKUMEN_FOLDER_PER_UNIT = {
-            "RW 009": "https://drive.google.com/drive/folders/10VLOJcnlAIzcXee84x7ddBW0YMmgacVH?usp=sharing",
+            "RW 009": "",
             "RT 001": "",
             "RT 002": "",
             "RT 003": ""
@@ -920,7 +922,13 @@
                     if (colE_Bayar) {
                         let stringUang = colE_Bayar.toString().trim();
                         if (stringUang.includes(",") && stringUang.includes(".")) {
-                            stringUang = stringUang.replace(/,/g, ''); 
+                            if (stringUang.lastIndexOf(",") > stringUang.lastIndexOf(".")) {
+                                // format Indonesia: 50.000,00
+                                stringUang = stringUang.replace(/\./g, '').replace(',', '.');
+                            } else {
+                                // format Inggris: 50,000.00
+                                stringUang = stringUang.replace(/,/g, '');
+                            }
                             uangRupiah = parseFloat(stringUang) || 0;
                         } else {
                             let cleanNum = stringUang.replace(/\./g, '').replace(/,/g, '.');
@@ -933,13 +941,17 @@
                         tglTerimaFinal = colD_Terima;
                     }
 
-                    petaBlokWarga[colA_Kode].transaksi_list.push({
+                    // Baris paling bawah (paling baru diimpor) menang untuk blok + bulan yang sama
+                    const txBaru = {
                         "label_bulan": bulanLabelPanjang,
                         "lunas": statusLunas,
                         "tgl_terima": tglTerimaFinal,
                         "nominal": uangRupiah,
                         "bulan_idx": idxBulanMulai
-                    });
+                    };
+                    const daftarTx = petaBlokWarga[colA_Kode].transaksi_list;
+                    const posisiLama = daftarTx.findIndex(t => t.bulan_idx === idxBulanMulai);
+                    if (posisiLama >= 0) daftarTx[posisiLama] = txBaru; else daftarTx.push(txBaru);
                 }
 
                 let arrRes = Object.values(petaBlokWarga);
@@ -963,7 +975,49 @@
         function matangkanDatabaseKeUI() {
             initDropdownTahapKlusterKustom();
             initDropdownKlusterRTKustom();
-            document.getElementById('stat-total-warga').textContent = databaseBlokMaster.length;
+            tampilkanStatTotal();
+            muatDaftarBlokMaster();
+        }
+
+        // Data tetap seluruh blok (tab "Daftar Blok"); gagal dimuat = tidak masalah, aplikasi tetap jalan
+        let infoMasterBlok = null;
+        let sudahMuatMaster = false;
+        function tampilkanStatTotal() {
+            const el = document.getElementById('stat-total-warga');
+            if (!el) return;
+            let teks = String(databaseBlokMaster.length);
+            if (infoMasterBlok) {
+                teks += ` dari ${infoMasterBlok.terdaftar} terdaftar`;
+                if (infoMasterBlok.digabung > 0) teks += ` (${infoMasterBlok.digabung} ruko digabung)`;
+            }
+            el.textContent = teks;
+        }
+        function muatDaftarBlokMaster() {
+            if (sudahMuatMaster || typeof MASTER_BLOK_URL === "undefined" || !MASTER_BLOK_URL) return;
+            sudahMuatMaster = true;
+            fetch(MASTER_BLOK_URL + "&t=" + Date.now())
+                .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+                .then(teks => {
+                    if (teks.includes("<!DOCTYPE html>")) throw new Error();
+                    let baris = [], b = [""], q = false;
+                    for (let i = 0; i < teks.length; i++) {
+                        const c = teks[i], n = teks[i+1];
+                        if (c === '"') { if (q && n === '"') { b[b.length-1] += '"'; i++; } else q = !q; }
+                        else if (c === ',' && !q) b.push('');
+                        else if ((c === '\r' || c === '\n') && !q) { if (c === '\r' && n === '\n') i++; baris.push(b); b = ['']; }
+                        else b[b.length-1] += c;
+                    }
+                    if (b.length > 1 || b[0] !== '') baris.push(b);
+                    let terdaftar = 0, digabung = 0;
+                    baris.forEach((r, idx) => {
+                        const kode = (r[0] || "").trim();
+                        if (idx === 0 || !kode) return;
+                        terdaftar++;
+                        if ((r[5] || "").trim().toLowerCase() === "digabung") digabung++;
+                    });
+                    if (terdaftar > 0) { infoMasterBlok = { terdaftar, digabung }; tampilkanStatTotal(); }
+                })
+                .catch(() => { sudahMuatMaster = false; });
         }
 
         function initDropdownTahapKlusterKustom() {
@@ -1153,7 +1207,7 @@
                 tr.innerHTML = `
                     <td class="py-1 px-2 text-[10px] sm:text-xs font-semibold overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-900' : 'text-gray-400'}">${tx.label_bulan}</td>
                     <td class="py-1 px-1 text-[10px] sm:text-xs font-mono overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-700' : 'text-gray-400'}">${tglPerangkatHP}</td>
-                    <td class="py-1 px-1 text-[10px] sm:text-xs font-mono font-bold text-right ${tx.lunas ? 'text-emerald-700' : 'text-gray-400'}">${formatRupiah(tx.nominal)}</td>
+                    <td class="py-1 px-1 text-[10px] sm:text-xs font-mono font-bold text-right ${tx.lunas ? 'text-emerald-700' : 'text-gray-400'}">${(String(blokAktifDiModal.id_kode).toUpperCase().startsWith('R') || tx.nominal === 1) ? '–' : formatRupiah(tx.nominal)}</td>
                     <td class="py-1 px-2 text-center whitespace-nowrap">
                         ${tx.lunas ? `<span class="bg-green-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">LUNAS</span>` : `<span class="bg-gray-200 text-gray-400 text-[8px] font-bold px-1 py-0.5 rounded">BELUM</span>`}
                     </td>
