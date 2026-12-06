@@ -893,6 +893,8 @@
                 if (row.length > 1 || row[0] !== '') lines.push(row);
 
                 let petaBlokWarga = {};
+                let resiAktif = "";          // nomor penerimaan yang sedang dibaca (baris berurutan)
+                const resiPernah = {};       // nomor penerimaan -> daftar {kode, tx} yang sudah dimasukkan
 
                 for (let r = 0; r < lines.length; r++) {
                     const rowData = lines[r];
@@ -916,6 +918,25 @@
                             "nama_blok": colB_Blok || `Blok ${colA_Kode}`,
                             "transaksi_list": []
                         };
+                    } else if (colB_Blok) {
+                        // nama paling bawah (paling baru) yang terisi menggantikan nama lama
+                        petaBlokWarga[colA_Kode].nama_blok = colB_Blok;
+                    }
+
+                    // Kolom F = nomor penerimaan. Penerimaan yang sama muncul lagi (direvisi) = baris lamanya dibuang
+                    const colF_Resi = rowData[5] ? rowData[5].toString().trim() : "";
+                    if (colF_Resi !== resiAktif) {
+                        if (colF_Resi) {
+                            if (resiPernah[colF_Resi]) {
+                                resiPernah[colF_Resi].forEach(item => {
+                                    const lst = petaBlokWarga[item.kode] ? petaBlokWarga[item.kode].transaksi_list : [];
+                                    const pos = lst.indexOf(item.tx);
+                                    if (pos >= 0) lst.splice(pos, 1);
+                                });
+                            }
+                            resiPernah[colF_Resi] = [];
+                        }
+                        resiAktif = colF_Resi;
                     }
 
                     const parts = colC_Bulan.split(/\s+/);
@@ -968,6 +989,7 @@
                     const daftarTx = petaBlokWarga[colA_Kode].transaksi_list;
                     const posisiLama = daftarTx.findIndex(t => t.bulan_idx === idxBulanMulai);
                     if (posisiLama >= 0) daftarTx[posisiLama] = txBaru; else daftarTx.push(txBaru);
+                    if (colF_Resi) resiPernah[colF_Resi].push({ kode: colA_Kode, tx: txBaru });
                 }
 
                 let arrRes = Object.values(petaBlokWarga);
@@ -988,7 +1010,19 @@
             }
         }
 
+        // Blok yang ada di Daftar Blok tapi belum punya baris pembayaran tetap bisa dipilih (semua bulan = BELUM)
+        function tambahBlokBelumAda() {
+            if (!daftarBlokMaster.length) return;
+            const ada = new Set(databaseBlokMaster.map(b => String(b.id_kode)));
+            daftarBlokMaster.forEach(b => {
+                if (ada.has(b.kode) || b.digabung) return;
+                databaseBlokMaster.push({ id_kode: b.kode, nama_blok: `Blok ${b.blok} | ${b.nama}`.trim(), transaksi_list: [] });
+                ada.add(b.kode);
+            });
+        }
+
         function matangkanDatabaseKeUI() {
+            tambahBlokBelumAda();
             initDropdownTahapKlusterKustom();
             initDropdownKlusterRTKustom();
             tampilkanStatTotal();
@@ -1058,12 +1092,14 @@
                         const kode = (r[0] || "").trim();
                         if (idx === 0 || !kode) return;
                         terdaftar++;
-                        daftarBaru.push({ kode, blok: (r[1] || "").trim(), nama: (r[4] || "").trim() });
+                        daftarBaru.push({ kode, blok: (r[1] || "").trim(), nama: (r[4] || "").trim(), digabung: (r[5] || "").trim().toLowerCase() === "digabung" });
                         if ((r[5] || "").trim().toLowerCase() === "digabung") digabung++;
                     });
                     if (terdaftar > 0) {
                         infoMasterBlok = { terdaftar, digabung };
                         daftarBlokMaster = daftarBaru;
+                        tambahBlokBelumAda();
+                        initDropdownTahapKlusterKustom();
                         tampilkanStatTotal();
                         const jml = document.getElementById('daftar-blok-jumlah');
                         if (jml) jml.textContent = `${terdaftar} blok`;
