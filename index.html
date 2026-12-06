@@ -116,12 +116,28 @@
         <!-- ==================== AREA UTAMA: PENCARIAN WARGA ==================== -->
         <section id="section-warga" class="halaman-ipl space-y-4">
             
-            <!-- Ringkasan Statistik Cepat (ringkas) -->
-            <div class="flex items-center justify-between gap-2 bg-white/70 px-3 py-1.5 rounded-xl border border-gray-100 text-[10px] text-gray-500">
-                <p>Total blok terdata: <span id="stat-total-warga" class="font-bold text-emerald-700">0</span></p>
-                <div id="sync-badge-status" class="text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-max">
-                    <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                    Terhubung
+            <!-- Daftar Blok | Total blok terdata | Terhubung (satu kartu, gaya sama dengan Pilih Kluster) -->
+            <div class="bg-white px-3 py-2 rounded-2xl shadow-md border-2 border-emerald-500">
+                <div class="flex items-center justify-between gap-2 text-[10px] text-gray-500">
+                    <button type="button" id="btn-daftar-blok" class="inline-flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">
+                        <span>Daftar blok</span><span id="daftar-blok-panah" class="text-[9px]">▾</span>
+                    </button>
+                    <span class="h-4 w-px bg-gray-200"></span>
+                    <p class="flex-1">Total blok terdata: <span id="stat-total-warga" class="font-bold text-emerald-700">0</span></p>
+                    <div id="sync-badge-status" class="text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1 w-max">
+                        <span class="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                        Terhubung
+                    </div>
+                </div>
+                <div id="daftar-blok-box" class="hidden mt-2 pt-2 border-t border-gray-100 text-[10px] text-gray-500">
+                    <div class="flex items-center justify-between"><span>Daftar blok</span><span class="font-bold text-emerald-700" id="daftar-blok-jumlah"></span></div>
+                    <input id="daftar-blok-cari" type="search" placeholder="Cari kode atau blok..." class="mt-1.5 w-full border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-700 outline-none focus:border-emerald-500">
+                    <div class="mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-gray-100 bg-white">
+                        <table class="w-full text-[10px] text-gray-700">
+                            <thead class="sticky top-0 bg-gray-50 text-gray-500"><tr><th class="text-left px-2 py-1 font-bold w-[40%]">No.</th><th class="text-left px-2 py-1 font-bold">Blok</th></tr></thead>
+                            <tbody id="daftar-blok-isi"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -982,16 +998,43 @@
         // Data tetap seluruh blok (tab "Daftar Blok"); gagal dimuat = tidak masalah, aplikasi tetap jalan
         let infoMasterBlok = null;
         let sudahMuatMaster = false;
+        let daftarBlokMaster = [];
         function tampilkanStatTotal() {
             const el = document.getElementById('stat-total-warga');
             if (!el) return;
-            let teks = String(databaseBlokMaster.length);
-            if (infoMasterBlok) {
-                teks += ` dari ${infoMasterBlok.terdaftar} terdaftar`;
-                if (infoMasterBlok.digabung > 0) teks += ` (${infoMasterBlok.digabung} ruko digabung)`;
-            }
-            el.textContent = teks;
+            if (infoMasterBlok) el.textContent = infoMasterBlok.terdaftar;
+            else if (gagalMuatMaster) el.textContent = databaseBlokMaster.length;
+            else el.textContent = "…";
         }
+        let gagalMuatMaster = false;
+        function isiDaftarBlok() {
+            const isi = document.getElementById('daftar-blok-isi');
+            if (!isi) return;
+            const kata = (document.getElementById('daftar-blok-cari').value || "").toLowerCase().trim();
+            const hasil = daftarBlokMaster.filter(b => !kata || b.kode.toLowerCase().includes(kata) || b.blok.toLowerCase().includes(kata));
+            isi.innerHTML = "";
+            const frag = document.createDocumentFragment();
+            hasil.forEach(b => {
+                const tr = document.createElement('tr');
+                tr.className = "border-t border-gray-100";
+                const td1 = document.createElement('td'); td1.className = "px-2 py-0.5 font-mono"; td1.textContent = b.kode;
+                const td2 = document.createElement('td'); td2.className = "px-2 py-0.5"; td2.textContent = b.blok;
+                tr.appendChild(td1); tr.appendChild(td2); frag.appendChild(tr);
+            });
+            isi.appendChild(frag);
+            document.getElementById('daftar-blok-jumlah').textContent = kata ? `${hasil.length} dari ${daftarBlokMaster.length}` : `${daftarBlokMaster.length} blok`;
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('daftar-blok-box');
+            const tombol = document.getElementById('btn-daftar-blok');
+            if (tombol && box) tombol.addEventListener('click', () => {
+                const buka = box.classList.toggle('hidden') === false;
+                document.getElementById('daftar-blok-panah').textContent = buka ? '▴' : '▾';
+                if (buka) isiDaftarBlok();
+            });
+            const cari = document.getElementById('daftar-blok-cari');
+            if (cari) cari.addEventListener('input', isiDaftarBlok);
+        });
         function muatDaftarBlokMaster() {
             if (sudahMuatMaster || typeof MASTER_BLOK_URL === "undefined" || !MASTER_BLOK_URL) return;
             sudahMuatMaster = true;
@@ -1009,15 +1052,25 @@
                     }
                     if (b.length > 1 || b[0] !== '') baris.push(b);
                     let terdaftar = 0, digabung = 0;
+                    const daftarBaru = [];
                     baris.forEach((r, idx) => {
                         const kode = (r[0] || "").trim();
                         if (idx === 0 || !kode) return;
                         terdaftar++;
+                        daftarBaru.push({ kode, blok: (r[1] || "").trim() });
                         if ((r[5] || "").trim().toLowerCase() === "digabung") digabung++;
                     });
-                    if (terdaftar > 0) { infoMasterBlok = { terdaftar, digabung }; tampilkanStatTotal(); }
+                    if (terdaftar > 0) {
+                        infoMasterBlok = { terdaftar, digabung };
+                        daftarBlokMaster = daftarBaru;
+                        tampilkanStatTotal();
+                        const jml = document.getElementById('daftar-blok-jumlah');
+                        if (jml) jml.textContent = `${terdaftar} blok`;
+                        const box = document.getElementById('daftar-blok-box');
+                        if (box && !box.classList.contains('hidden')) isiDaftarBlok();
+                    } else { throw new Error(); }
                 })
-                .catch(() => { sudahMuatMaster = false; });
+                .catch(() => { sudahMuatMaster = false; gagalMuatMaster = true; tampilkanStatTotal(); });
         }
 
         function initDropdownTahapKlusterKustom() {
