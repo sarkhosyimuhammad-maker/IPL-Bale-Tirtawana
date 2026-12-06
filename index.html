@@ -131,10 +131,10 @@
                 </div>
                 <div id="daftar-blok-box" class="hidden mt-2 pt-2 border-t border-gray-100 text-[10px] text-gray-500">
                     <div class="flex items-center justify-between"><span>Daftar blok</span><span class="font-bold text-emerald-700" id="daftar-blok-jumlah"></span></div>
-                    <input id="daftar-blok-cari" type="search" placeholder="Cari kode atau blok..." class="mt-1.5 w-full border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-700 outline-none focus:border-emerald-500">
+                    <input id="daftar-blok-cari" type="search" placeholder="Cari kode, blok, atau nama..." class="mt-1.5 w-full border border-gray-200 rounded-lg px-2 py-1 text-[11px] text-gray-700 outline-none focus:border-emerald-500">
                     <div class="mt-1.5 max-h-64 overflow-y-auto rounded-lg border border-gray-100 bg-white">
                         <table class="w-full text-[10px] text-gray-700">
-                            <thead class="sticky top-0 bg-gray-50 text-gray-500"><tr><th class="text-left px-2 py-1 font-bold w-[40%]">No.</th><th class="text-left px-2 py-1 font-bold">Blok</th></tr></thead>
+                            <thead class="sticky top-0 bg-gray-50 text-gray-500"><tr><th class="text-left px-2 py-1 font-bold w-[22%]">No.</th><th class="text-left px-2 py-1 font-bold w-[22%]">Blok</th><th class="text-left px-2 py-1 font-bold">Nama</th></tr></thead>
                             <tbody id="daftar-blok-isi"></tbody>
                         </table>
                     </div>
@@ -1011,7 +1011,7 @@
             const isi = document.getElementById('daftar-blok-isi');
             if (!isi) return;
             const kata = (document.getElementById('daftar-blok-cari').value || "").toLowerCase().trim();
-            const hasil = daftarBlokMaster.filter(b => !kata || b.kode.toLowerCase().includes(kata) || b.blok.toLowerCase().includes(kata));
+            const hasil = daftarBlokMaster.filter(b => !kata || b.kode.toLowerCase().includes(kata) || b.blok.toLowerCase().includes(kata) || b.nama.toLowerCase().includes(kata));
             isi.innerHTML = "";
             const frag = document.createDocumentFragment();
             hasil.forEach(b => {
@@ -1019,7 +1019,8 @@
                 tr.className = "border-t border-gray-100";
                 const td1 = document.createElement('td'); td1.className = "px-2 py-0.5 font-mono"; td1.textContent = b.kode;
                 const td2 = document.createElement('td'); td2.className = "px-2 py-0.5"; td2.textContent = b.blok;
-                tr.appendChild(td1); tr.appendChild(td2); frag.appendChild(tr);
+                const td3 = document.createElement('td'); td3.className = "px-2 py-0.5"; td3.textContent = b.nama || "-";
+                tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); frag.appendChild(tr);
             });
             isi.appendChild(frag);
             document.getElementById('daftar-blok-jumlah').textContent = kata ? `${hasil.length} dari ${daftarBlokMaster.length}` : `${daftarBlokMaster.length} blok`;
@@ -1057,7 +1058,7 @@
                         const kode = (r[0] || "").trim();
                         if (idx === 0 || !kode) return;
                         terdaftar++;
-                        daftarBaru.push({ kode, blok: (r[1] || "").trim() });
+                        daftarBaru.push({ kode, blok: (r[1] || "").trim(), nama: (r[4] || "").trim() });
                         if ((r[5] || "").trim().toLowerCase() === "digabung") digabung++;
                     });
                     if (terdaftar > 0) {
