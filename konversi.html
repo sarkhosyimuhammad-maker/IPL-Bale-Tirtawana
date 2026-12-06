@@ -22,6 +22,7 @@
 <body>
 <div class="kartu">
   <h1>Konversi Accurate XML → CSV IPL</h1>
+  <div id="status-master" style="font-size:11px;margin-bottom:6px;color:#6b7280">Memuat nama dari Daftar Blok…</div>
   <p>1) Pilih file XML hasil Ekspor Impor Data (boleh lebih dari satu). 2) Klik Unduh CSV. 3) Di Google Sheet: File → Impor → Upload → "Tambahkan ke sheet saat ini", centang konversi dimatikan.</p>
   <input type="file" id="berkas" accept=".xml,text/xml" multiple>
   <div id="info"></div>
@@ -29,6 +30,14 @@
   <div class="box"><table id="pratinjau"></table></div>
 </div>
 <script>
+const MASTER_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vT2t-ise09YdP7oo9IkOW-tDO2CHVKIrbM7zDPyO7USWUgY2q380DqKWslxZW_mJA/pub?gid=1451028328&single=true&output=csv";
+let petaNama={}; let masterSiap=false;
+function bacaCsv(t){let b=[],r=[''],q=false;for(let i=0;i<t.length;i++){const c=t[i],n=t[i+1];if(c==='"'){if(q&&n==='"'){r[r.length-1]+='"';i++;}else q=!q;}else if(c===','&&!q)r.push('');else if((c==='\r'||c==='\n')&&!q){if(c==='\r'&&n==='\n')i++;b.push(r);r=[''];}else r[r.length-1]+=c;}if(r.length>1||r[0]!=='')b.push(r);return b;}
+const masterJanji=fetch(MASTER_URL+"&t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text();}).then(t=>{
+  bacaCsv(t).forEach((r,i)=>{const k=(r[0]||'').trim();if(i===0||!k)return;petaNama[k]=`Blok ${(r[1]||'').trim()} | ${(r[4]||'').trim()}`.trim();});
+  masterSiap=Object.keys(petaNama).length>0;
+  document.getElementById('status-master').innerHTML=masterSiap?`<span class="ok">Nama dimuat dari Daftar Blok (${Object.keys(petaNama).length} blok).</span>`:'<span class="err">Daftar Blok kosong, nama tidak terisi.</span>';
+}).catch(()=>{document.getElementById('status-master').innerHTML='<span class="err">Daftar Blok tidak bisa dibaca, kolom nama akan kosong. Coba muat ulang halaman.</span>';});
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 let barisCsv=[];
 function tglIndo(iso){const [y,m,d]=iso.split('-');return `${d} ${BLN[parseInt(m,10)-1]} ${y}`;}
@@ -38,6 +47,7 @@ function teks(el,tag){const n=el.getElementsByTagName(tag)[0];return n?n.textCon
 
 document.getElementById('berkas').addEventListener('change',async e=>{
   barisCsv=[];
+  await masterJanji;
   let jumlahPenerimaan=0, dilewati=0, galat=[];
   for(const f of e.target.files){
     try{
@@ -46,14 +56,14 @@ document.getElementById('berkas').addEventListener('change',async e=>{
       for(const rc of doc.getElementsByTagName('CUSTOMERRECEIPT')){
         if(teks(rc,'VOID')==='1'){dilewati++;continue;}
         jumlahPenerimaan++;
-        const kode=teks(rc,'BILLTOID'), tgl=teks(rc,'PAYMENTDATE');
+        const kode=teks(rc,'BILLTOID'), tgl=teks(rc,'PAYMENTDATE'), resi=teks(rc,'SEQUENCENO');
         for(const il of rc.getElementsByTagName('InvoiceLine')){
           const inv=teks(il,'ARINVOICEID');           // contoh IPL-12-26/0935
           const m=inv.match(/-(\d{2})-(\d{2})\//);
           if(!m){galat.push(`${kode}: nomor faktur ${inv} tidak dikenali`);continue;}
           const faktur=`01 ${BLN[parseInt(m[1],10)-1]} 20${m[2]}`;
           const jml=parseFloat(teks(il,'PAYMENTAMOUNT'))||0;
-          barisCsv.push([kode,"",faktur,tglIndo(tgl),rupiah(jml)]);
+          barisCsv.push([kode,petaNama[kode]||"",faktur,tglIndo(tgl),rupiah(jml),resi]);
         }
       }
     }catch(err){galat.push(`${f.name}: ${err.message}`);}
@@ -61,11 +71,13 @@ document.getElementById('berkas').addEventListener('change',async e=>{
   const info=document.getElementById('info');
   let h=barisCsv.length?`<span class="ok">${jumlahPenerimaan} penerimaan → ${barisCsv.length} baris pembayaran.</span>`:'<span class="err">Tidak ada baris yang bisa dibaca.</span>';
   if(dilewati) h+=`<br>${dilewati} penerimaan dibatalkan (void) dilewati.`;
+  const tanpaNama=[...new Set(barisCsv.filter(r=>!r[1]).map(r=>r[0]))];
+  if(masterSiap&&tanpaNama.length) h+=`<br><span class="err">Kode tidak ada di Daftar Blok:</span> ${tanpaNama.join(', ')}`;
   if(galat.length) h+=`<br><span class="err">Perlu dicek:</span><br>`+galat.map(x=>'• '+x).join('<br>');
   info.innerHTML=h;
   document.getElementById('unduh').disabled=!barisCsv.length;
-  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th></tr>'+
-    barisCsv.slice(0,200).map(r=>`<tr><td>${r[0]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Nama blok</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th></tr>'+
+    barisCsv.slice(0,200).map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="err">?</span>'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
 });
 document.getElementById('unduh').addEventListener('click',()=>{
   const csv=barisCsv.map(r=>r.map(esc).join(',')).join('\r\n')+'\r\n';
