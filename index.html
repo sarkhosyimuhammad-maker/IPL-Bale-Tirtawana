@@ -558,7 +558,7 @@
             "RW 009": "https://drive.google.com/drive/folders/10VLOJcnlAIzcXee84x7ddBW0YMmgacVH?usp=sharing",
             "RT 001": "",
             "RT 002": "",
-            "RT 003": "https://drive.google.com/drive/folders/1nfffNVp_5B3AsFb_gS_iAZ8nVO1Y8Gba"
+            "RT 003": ""
         };
 
         const normUnit = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -664,7 +664,12 @@
 
         // ===== KONTAK PENTING — isi nomor telepon pada tiap baris =====
         const KONTAK_PENTING = [
-            { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true }
+            { judul: "Keamanan", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true },
+            // Isi nomor di bagian nomor: "..." (contoh: "0812-3456-7890"). Kosong = tampil "Nomor belum diisi"
+            { judul: "RW 009", ket: "Pengurus RW 009", nomor: "0813-1537-5957", pemisah: true },
+            { judul: "RT 001", ket: "Pengurus RT 001", nomor: "0812-3991-0372" },
+            { judul: "RT 002", ket: "Pengurus RT 002", nomor: "0812-3991-0372" },
+            { judul: "RT 003", ket: "Pengurus RT 003", nomor: "0877-7666-9010" }
         ];
 
         function renderKontak() {
@@ -673,6 +678,7 @@
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
                     <h3 class="text-xs font-black text-gray-700 uppercase tracking-wider mb-1.5">KONTAK</h3>
                     ${KONTAK_PENTING.map((k, i) => `
+                        ${k.pemisah ? '<div class="my-2.5 border-t-4 border-gray-300 rounded-full"></div>' : ''}
                         <div class="mt-1.5 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border ${k.darurat ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}">
                             <div class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 ${k.darurat ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}">${ikonTelp}</div>
                             <div class="min-w-0 flex-1">
@@ -680,7 +686,7 @@
                                 <p class="text-[9px] text-gray-500 leading-tight">${k.ket}</p>
                                 <p class="text-xs font-bold whitespace-nowrap ${k.nomor ? 'text-gray-800' : 'text-gray-400 font-medium'}">${k.nomor || 'Nomor belum diisi'}</p>
                             </div>
-                            ${k.nomor ? `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button><button onclick="bukaWA('${k.nomor}','Halo, saya warga Bale Tirtawana, ingin menghubungi ${k.judul}.')" class="inline-flex items-center bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">Chat WA</button></div>` : ''}
+                            ${k.nomor ? `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button><button onclick="bukaWA('${k.nomor}','Halo, saya warga Bale Tirtawana, ingin menghubungi ${k.judul}.')" class="inline-flex items-center bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">Chat WA</button></div>` : `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="showToast('Nomor ${k.judul} belum diisi.', true)" class="inline-flex items-center bg-gray-300 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Salin</button><button onclick="showToast('Nomor ${k.judul} belum diisi.', true)" class="inline-flex items-center bg-gray-300 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Chat WA</button></div>`}
                         </div>`).join('')}
                 </div>`;
         }
