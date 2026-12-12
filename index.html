@@ -666,8 +666,7 @@
         const KONTAK_PENTING = [
             { judul: "Keamanan 1", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "0895-6229-82662", darurat: true },
             // ISI NOMOR KEAMANAN KEDUA di antara tanda kutip nomor: ""
-            { judul: "Keamanan 2", ket: "Keadaan darurat: pencurian, kebakaran, orang mencurigakan", nomor: "", darurat: true },
-            // Isi nomor di bagian nomor: "..." (contoh: "0812-3456-7890"). Kosong = tampil "Nomor belum diisi"
+            { judul: "Keamanan 2", nomor: "", darurat: true },
             { judul: "RW 009", ket: "Pengurus RW 009", nomor: "0822-6000-7100", pemisah: true },
             { judul: "RT 001", ket: "Pengurus RT 001", nomor: "0813-1537-5957" },
             { judul: "RT 002", ket: "Pengurus RT 002", nomor: "0812-3991-0372" },
@@ -676,23 +675,43 @@
 
         function renderKontak() {
             const ikonTelp = '<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>';
+
+            const tombol = (k, i) => {
+                const gaya = "inline-flex items-center text-white text-[10px] font-semibold px-2.5 py-1 rounded-full";
+                if (!k.nomor) {
+                    const pesan = `showToast('Nomor ${k.judul} belum diisi.', true)`;
+                    return `<button onclick="${pesan}" class="${gaya} bg-gray-300">Salin</button><button onclick="${pesan}" class="${gaya} bg-gray-300">Chat WA</button>`;
+                }
+                return `<button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="${gaya} bg-[#1f6f54] active:scale-95 shadow-sm"><span id="label-salin-kp${i}">Salin</span></button><button onclick="bukaWA('${k.nomor}','Halo, saya warga Bale Tirtawana, ingin menghubungi ${k.judul}.')" class="${gaya} bg-[#c2410c] active:scale-95 shadow-sm">Chat WA</button>`;
+            };
+
+            const isiBaris = (k, i) => `
+                <div class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 ${k.darurat ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}">${ikonTelp}</div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[9px] font-semibold uppercase tracking-wider ${k.darurat ? 'text-red-600' : 'text-emerald-700'}">${k.judul}</p>
+                    ${k.darurat ? '' : `<p class="text-[9px] text-gray-500 leading-tight">${k.ket}</p>`}
+                    <p class="text-xs font-bold whitespace-nowrap ${k.nomor ? 'text-gray-800' : 'text-gray-400 font-medium'}">${k.nomor || 'Nomor belum diisi'}</p>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0">${tombol(k, i)}</div>`;
+
+            const semua = KONTAK_PENTING.map((k, i) => ({ k, i }));
+            const darurat = semua.filter(x => x.k.darurat);
+            const biasa = semua.filter(x => !x.k.darurat);
+
             document.getElementById('kontak-penting').innerHTML = `
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-gray-100">
                     <h3 class="text-xs font-black text-gray-700 uppercase tracking-wider mb-1.5">KONTAK</h3>
-                    ${KONTAK_PENTING.map((k, i) => `
-                        ${k.pemisah ? '<div class="my-2.5 border-t-4 border-gray-300 rounded-full"></div>' : ''}
-                        <div class="mt-1.5 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border ${k.darurat ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100'}">
-                            <div class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 ${k.darurat ? 'bg-red-100 text-red-600' : 'bg-emerald-100 text-emerald-700'}">${ikonTelp}</div>
-                            <div class="min-w-0 flex-1">
-                                <p class="text-[9px] font-semibold uppercase tracking-wider ${k.darurat ? 'text-red-600' : 'text-emerald-700'}">${k.judul}</p>
-                                <p class="text-[9px] text-gray-500 leading-tight">${k.ket}</p>
-                                <p class="text-xs font-bold whitespace-nowrap ${k.nomor ? 'text-gray-800' : 'text-gray-400 font-medium'}">${k.nomor || 'Nomor belum diisi'}</p>
-                            </div>
-                            ${k.nomor ? `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="salinTeks('${k.nomor.replace(/\D/g, '')}','kp${i}','Nomor ${k.judul}')" class="inline-flex items-center bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"><span id="label-salin-kp${i}">Salin</span></button><button onclick="bukaWA('${k.nomor}','Halo, saya warga Bale Tirtawana, ingin menghubungi ${k.judul}.')" class="inline-flex items-center bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">Chat WA</button></div>` : `<div class="flex items-center gap-1 flex-shrink-0"><button onclick="showToast('Nomor ${k.judul} belum diisi.', true)" class="inline-flex items-center bg-gray-300 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Salin</button><button onclick="showToast('Nomor ${k.judul} belum diisi.', true)" class="inline-flex items-center bg-gray-300 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Chat WA</button></div>`}
-                        </div>`).join('')}
+                    ${darurat.length ? `
+                    <div class="rounded-lg border bg-red-50 border-red-100 px-2.5">
+                        <p class="text-[10px] font-semibold text-red-600 leading-tight py-1.5">${darurat[0].k.ket}</p>
+                        ${darurat.map(x => `<div class="flex items-center gap-2 py-1.5 border-t border-red-200">${isiBaris(x.k, x.i)}</div>`).join('')}
+                    </div>` : ''}
+                    ${biasa.map(x => `
+                        ${x.k.pemisah ? '<div class="my-2.5 border-t-4 border-gray-300 rounded-full"></div>' : ''}
+                        <div class="mt-1.5 flex items-center gap-2 rounded-lg px-2.5 py-1.5 border bg-emerald-50 border-emerald-100">${isiBaris(x.k, x.i)}</div>`).join('')}
                 </div>`;
         }
-
+        
         function kartuPengurus(p, jenis) {
             const kosong = !p.nama;
             const nama = kosong ? "Belum diisi" : p.nama;
