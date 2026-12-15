@@ -850,22 +850,15 @@
             matangkanDatabaseKeUI();
             document.getElementById('loading-status-bar').classList.add('hidden');
             
-            let currentUrl = localStorage.getItem(SHEETS_URL_KEY) || "";
-            if (currentUrl !== "") {
-                document.getElementById('sync-badge-status').className = "text-[9px] text-green-700 font-bold bg-green-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
-                document.getElementById('sync-badge-status').innerHTML = "<span class='h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse'></span> Terhubung";
-            } else {
-                document.getElementById('sync-badge-status').className = "text-[9px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
-                document.getElementById('sync-badge-status').innerHTML = "⚠️ Standby";
-            }
+            // Beri tanda jelas bahwa yang tampil bukan data spreadsheet
+            const tanda = document.getElementById('sync-badge-status');
+            tanda.className = "text-[9px] text-red-700 font-bold bg-red-50 px-1.5 py-0.5 rounded inline-flex items-center gap-1";
+            tanda.innerHTML = "⚠️ Data contoh (spreadsheet gagal dimuat)";
         }
 
         function ambilDataDariGoogleSheets(url) {
             document.getElementById('loading-status-bar').classList.remove('hidden');
-            let finalUrl = url;
-            if (window.location.origin.includes("google") || window.location.href.includes("ai-gateway") || !window.location.origin.startsWith("http")) {
-                finalUrl = "https://allorigins.win" + encodeURIComponent(url);
-            }
+            let finalUrl = url; // ambil langsung dari Google Sheets (alamat proxy lama rusak)
 
             fetch(finalUrl)
                 .then(response => {
@@ -1584,5 +1577,296 @@
         const pemetaanBulanAngka = { "jan": "01", "feb": "02", "mar": "03", "apr": "04", "mei": "05", "jun": "06", "jul": "07", "agu": "08", "sep": "09", "okt": "10", "nop": "11", "nov": "11", "des": "12" };
         const singkatanBulanNama = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     </script>
+<script>
+/* ===== KWITANSI IPL - Bale Tirtawana =====
+   Sumber data: CSV Google Sheets yang sama. Kolom F = nomor kwitansi.               */
+(function () {
+    // ---- Teks tetap pada kwitansi (ubah di sini bila berganti) ----
+    const KAS_BANK = ['Kas/Bank : 1000.2-01-BCA Bend. RW -', '4972311468'];
+    const PENERIMA = 'M. Sarkhosyi';
+    const JABATAN = '(Bend. RW-009)';
+    const CATATAN = ['- Pembayaran Tunai Ke Bend. RT dan perangkatnya',
+                     '- Pembayaran Transfer Bend. RW-009, Rek BCA - M. Sarkhosyi - 4972311468'];
+
+    const BULAN = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nop', 'des'];
+    let kwitansi = {};     // nomor -> daftar baris
+    let perBulan = {};     // "kode|2026-11" -> baris yang berlaku
+    let aktif = null;      // kwitansi yang sedang tampil
+
+    function pecahCsv(teks) {
+        const hasil = []; let b = [''], q = false;
+        for (let i = 0; i < teks.length; i++) {
+            const c = teks[i], n = teks[i + 1];
+            if (c === '"') { if (q && n === '"') { b[b.length - 1] += '"'; i++; } else q = !q; }
+            else if (c === ',' && !q) b.push('');
+            else if ((c === '\r' || c === '\n') && !q) { if (c === '\r' && n === '\n') i++; hasil.push(b); b = ['']; }
+            else b[b.length - 1] += c;
+        }
+        if (b.length > 1 || b[0] !== '') hasil.push(b);
+        return hasil;
+    }
+
+    // Sama dengan cara aplikasi utama membaca angka
+    function keAngka(s) {
+        s = (s || '').trim();
+        if (s.includes(',') && s.includes('.')) {
+            s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else s = s.replace(/\./g, '').replace(/,/g, '.');
+        return parseFloat(s) || 0;
+    }
+
+    function bacaKwitansi(teks) {
+        const k = {}, m = {}; let resiAktif = '';
+        pecahCsv(teks).forEach(r => {
+            if (r.length < 3) return;
+            const [kode, nama, bulan, tgl, bayar, resi] = [0, 1, 2, 3, 4, 5].map(i => (r[i] || '').trim());
+            const bk = kode.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!kode || !bulan || bk.includes('kode') || bk === 'no' || bulan.toLowerCase().includes('faktur')) return;
+
+            // Nomor yang muncul lagi (direvisi) menggantikan baris lamanya
+            if (resi !== resiAktif) {
+                if (resi) {
+                    if (k[resi]) Object.keys(m).forEach(x => { if (m[x].resi === resi) delete m[x]; });
+                    k[resi] = [];
+                }
+                resiAktif = resi;
+            }
+
+            const p = bulan.split(/\s+/);
+            let idx = '2026-01';
+            if (p.length >= 3) idx = `${p[2]}-${pemetaanBulanAngka[p[1].toLowerCase()] || '01'}`;
+
+            const uang = keAngka(bayar);
+            const baris = { kode, nama, idx, tgl, uang, resi, lunas: uang > 0 && tgl !== '' && tgl !== '-' };
+            m[`${kode}|${idx}`] = baris;
+            if (resi && baris.lunas) {
+                const lama = k[resi].findIndex(x => x.kode === kode && x.idx === idx);
+                if (lama >= 0) k[resi][lama] = baris; else k[resi].push(baris);
+            }
+        });
+        kwitansi = k; perBulan = m;
+    }
+
+    // ---------- Pembantu tulisan ----------
+    function terbilang(n) {
+        const s = ['', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+        if (n < 12) return s[n];
+        if (n < 20) return terbilang(n - 10) + ' belas';
+        if (n < 100) return (terbilang(Math.floor(n / 10)) + ' puluh ' + terbilang(n % 10)).trim();
+        if (n < 200) return ('seratus ' + terbilang(n - 100)).trim();
+        if (n < 1000) return (terbilang(Math.floor(n / 100)) + ' ratus ' + terbilang(n % 100)).trim();
+        if (n < 2000) return ('seribu ' + terbilang(n - 1000)).trim();
+        if (n < 1e6) return (terbilang(Math.floor(n / 1000)) + ' ribu ' + terbilang(n % 1000)).trim();
+        return (terbilang(Math.floor(n / 1e6)) + ' juta ' + terbilang(n % 1e6)).trim();
+    }
+    const angka = n => Number(n).toLocaleString('id-ID');
+    // Nominal blok R / bernilai 1 disembunyikan, mengikuti aturan aplikasi utama
+    const sembunyi = x => x.kode.toUpperCase().startsWith('R') || x.uang === 1;
+
+    // ---------- Gambar kwitansi ----------
+    function gambar(no, baris) {
+        const W = 960, tambah = Math.max(0, baris.length - 7) * 28, H = 625 + tambah, S = 2;
+        const cv = document.createElement('canvas');
+        cv.width = W * S; cv.height = H * S;
+        const g = cv.getContext('2d');
+        g.scale(S, S);
+        g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+        g.strokeStyle = '#111'; g.lineWidth = 1.3;
+
+        const kotak = (x, y, w, h, r) => {
+            g.beginPath();
+            g.moveTo(x + r, y);
+            g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+            g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r);
+            g.closePath(); g.stroke();
+        };
+        const tulis = (t, x, y, uk, opsi) => {
+            const o = opsi || {};
+            g.fillStyle = '#111';
+            g.font = `${o.miring ? 'italic ' : ''}${o.tebal ? 'bold ' : ''}${uk}px Arial, Helvetica, sans-serif`;
+            g.textAlign = o.rata || 'left';
+            if (o.maks) g.fillText(t, x, y, o.maks); else g.fillText(t, x, y);
+        };
+        const garis = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+
+        g.strokeRect(1, 1, W - 2, H - 2);
+
+        // Kepala + logo
+        kotak(34, 27, 564, 98, 9);
+        g.save();
+        g.translate(45, 22); g.scale(1.17, 1.05);
+        const grad = g.createLinearGradient(0, 15, 0, 76);
+        grad.addColorStop(0, '#e0a066'); grad.addColorStop(1, '#b8683a');
+        g.fillStyle = grad; g.strokeStyle = grad; g.lineWidth = 6;
+        g.stroke(new Path2D('M12 38L49.6 15 87 38'));
+        g.fillRect(46.2, 26, 6.2, 49.5);
+        g.fill(new Path2D('M18.6 43.5V75.6H38.1V34H32.3V69.5H24.4V43.5Z'));
+        g.fill(new Path2D('M80.4 43.5V75.6H60.9V34H66.7V69.5H74.6V43.5Z'));
+        g.restore();
+        tulis('PERUMAHAN', 355, 58, 19, { tebal: true, rata: 'center' });
+        tulis('BALETIRTAWANA', 357, 99, 32, { tebal: true, rata: 'center' });
+
+        const tanggal = baris[0].tgl.replace(/^0/, '');
+        tulis('KWITANSI', 765, 62, 36, { rata: 'center' });
+        tulis('Tanggal', 636, 97, 20); tulis(':', 732, 97, 20); tulis(tanggal, 749, 97, 20, { maks: 190 });
+        tulis('No', 636, 128, 20); tulis(':', 732, 128, 20); tulis(no, 749, 128, 20, { maks: 195 });
+
+        const nama = baris.map(x => x.nama).filter(Boolean).pop() || `Blok ${baris[0].kode}`;
+        kotak(36, 143, 562, 45, 8);
+        tulis('Nama : ' + nama, 47, 172, 18, { maks: 540 });
+        kotak(636, 143, 284, 45, 8);
+        tulis(KAS_BANK[0], 778, 162, 15, { rata: 'center', maks: 274 });
+        tulis(KAS_BANK[1], 778, 181, 15, { rata: 'center' });
+
+        // Tabel
+        const bawah = 417 + tambah;
+        g.strokeRect(36, 195, 886, bawah - 195);
+        garis(36, 221, 922, 221);
+        [301, 447, 594, 741].forEach(x => garis(x, 195, x, bawah));
+        ['Keterangan', 'Tanggal Tagihan', 'Jumlah Tagihan', 'Sisa Tunggakan', 'Jumlah Bayar']
+            .forEach((t, i) => tulis(t, [168, 374, 520, 667, 831][i], 214, 17, { rata: 'center' }));
+
+        baris.forEach((x, i) => {
+            const y = 241 + i * 28, [th, bl] = x.idx.split('-');
+            const nominal = sembunyi(x) ? '–' : angka(x.uang);
+            const b = BULAN[Number(bl) - 1];
+            tulis(`IPL ${bl}-${th}`, 45, y, 17);
+            tulis(`1 ${b[0].toUpperCase() + b.slice(1)} ${th}`, 374, y, 17, { rata: 'center' });
+            tulis(nominal, 585, y, 17, { rata: 'right' });
+            tulis('0', 732, y, 17, { rata: 'right' });
+            tulis(nominal, 912, y, 17, { rata: 'right' });
+        });
+
+        // Terbilang & total
+        const adaTersembunyi = baris.some(sembunyi);
+        const total = baris.reduce((a, x) => a + x.uang, 0);
+        let kata = adaTersembunyi ? '–' : terbilang(Math.round(total)) + ' Rupiah';
+        kata = kata.charAt(0).toUpperCase() + kata.slice(1);
+        const y0 = tambah;
+        tulis('Say :', 37, 439 + y0, 14);
+        kotak(78, 424 + y0, 540, 34, 8);
+        tulis(kata, 85, 441 + y0, 15, { miring: true, maks: 525 });
+        kotak(636, 425 + y0, 286, 35, 8);
+        tulis('Total :', 655, 449 + y0, 18);
+        tulis(adaTersembunyi ? '–' : angka(total), 906, 449 + y0, 18, { tebal: true, rata: 'right' });
+        kotak(36, 462 + y0, 582, 45, 8);
+
+        g.strokeRect(38, 516 + y0, 578, 44);
+        CATATAN.forEach((t, i) => tulis(t, 40, 535 + y0 + i * 19, 15.5, { maks: 572 }));
+        g.strokeRect(113, 567 + y0, 422, 29);
+        tulis('Simpanlah Kwitansi ini dan jangan dihilangkan!', 324, 587 + y0, 17, { tebal: true, rata: 'center', maks: 410 });
+
+        tulis('Penerima,', 778, 505 + y0, 18, { rata: 'center' });
+        tulis(PENERIMA, 778, 546 + y0, 18, { rata: 'center' });
+        tulis(JABATAN, 778, 588 + y0, 18, { rata: 'center' });
+        return cv;
+    }
+
+    // ---------- PDF (tanpa pustaka tambahan): 1 halaman A5 mendatar ----------
+    function buatPdf(cv) {
+        const jpg = atob(cv.toDataURL('image/jpeg', 0.95).split(',')[1]);
+        const PW = 595.28, PH = 419.53, m = 14;
+        const skala = Math.min((PW - 2 * m) / cv.width, (PH - 2 * m) / cv.height);
+        const w = cv.width * skala, h = cv.height * skala;
+        const isi = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${((PW - w) / 2).toFixed(2)} ${((PH - h) / 2).toFixed(2)} cm /K Do Q`;
+        const obj = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /K 4 0 R >> >> /Contents 5 0 R >>`,
+            `<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,
+            `<< /Length ${isi.length} >>\nstream\n${isi}\nendstream`
+        ];
+        let pdf = '%PDF-1.4\n'; const posisi = [];
+        obj.forEach((o, i) => { posisi.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+        const xref = pdf.length;
+        pdf += `xref\n0 ${obj.length + 1}\n0000000000 65535 f \n`;
+        posisi.forEach(p => { pdf += String(p).padStart(10, '0') + ' 00000 n \n'; });
+        pdf += `trailer\n<< /Size ${obj.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+        return new Blob([Uint8Array.from(pdf, c => c.charCodeAt(0))], { type: 'application/pdf' });
+    }
+
+    // ---------- Jendela kwitansi ----------
+    const jendela = document.createElement('div');
+    jendela.className = 'hidden fixed inset-0 bg-gray-900/70 flex items-center justify-center p-2';
+    jendela.style.zIndex = 55;
+    jendela.innerHTML = `
+        <div class="bg-white w-full max-w-3xl rounded-xl shadow-2xl p-2 max-h-[94vh] overflow-auto">
+            <img id="kw-gambar" alt="Kwitansi" class="w-full h-auto border border-gray-200">
+            <p id="kw-pesan" class="text-[10px] text-gray-500 mt-1 text-center"></p>
+            <div class="flex justify-end gap-2 mt-2">
+                <button id="kw-tutup" class="px-4 py-1.5 bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg">Tutup</button>
+                <button id="kw-unduh" class="px-4 py-1.5 bg-[#1f6f54] text-white text-xs font-semibold rounded-lg">Unduh PDF</button>
+            </div>
+        </div>`;
+    document.body.appendChild(jendela);
+    const el = id => jendela.querySelector('#' + id);
+    el('kw-tutup').onclick = () => jendela.classList.add('hidden');
+
+    function buka(no, kode) {
+        const baris = (kwitansi[no] || []).filter(x => x.kode === kode).sort((a, b) => a.idx.localeCompare(b.idx));
+        if (!baris.length) return;
+        const cv = gambar(no, baris);
+        aktif = { no, kode, cv };
+        el('kw-gambar').src = cv.toDataURL('image/png');
+        el('kw-pesan').textContent = '';
+        jendela.classList.remove('hidden');
+    }
+
+    el('kw-unduh').onclick = () => {
+        if (!aktif) return;
+        // Di aplikasi Kodular, WebView tidak bisa mengunduh: buka kwitansi yang sama di browser HP
+        if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+            if (!location.protocol.startsWith('http')) {
+                el('kw-pesan').textContent = 'Unduh PDF hanya bisa lewat browser (Chrome).';
+                return;
+            }
+            bukaTautan(location.href.split('#')[0] + '#kwitansi=' + encodeURIComponent(aktif.no) + '&blok=' + encodeURIComponent(aktif.kode));
+            el('kw-pesan').textContent = 'Membuka di browser. Tekan "Unduh PDF" sekali lagi di sana.';
+            return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(buatPdf(aktif.cv));
+        a.download = `Kwitansi_${aktif.no}_${aktif.kode}`.replace(/[^A-Za-z0-9_-]/g, '-') + '.pdf';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+
+    // ---------- Sambungan ke aplikasi utama ----------
+    const prosesAsli = prosesTeksCSV;
+    prosesTeksCSV = function (teks) {
+        bacaKwitansi(teks);
+        prosesAsli(teks);
+        const h = new URLSearchParams(location.hash.slice(1));
+        if (h.get('kwitansi')) {
+            buka(h.get('kwitansi'), h.get('blok'));
+            history.replaceState(null, '', location.pathname + location.search);
+        }
+    };
+
+    // Tampilkan nomor kwitansi di bawah nama bulan pada laporan tiap blok
+    const tabelAsli = refreshModalTable;
+    refreshModalTable = function () {
+        tabelAsli();
+        if (!blokAktifDiModal) return;
+        const mulai = document.getElementById('modal-tgl-mulai').value.slice(0, 7);
+        const akhir = document.getElementById('modal-tgl-selesai').value.slice(0, 7);
+        if (!mulai || !akhir) return;
+        const rows = document.getElementById('modal-table-rows').rows;
+        const kode = String(blokAktifDiModal.id_kode);
+        blokAktifDiModal.transaksi_list
+            .filter(tx => tx.bulan_idx >= mulai && tx.bulan_idx <= akhir)
+            .forEach((tx, i) => {
+                const x = perBulan[`${kode}|${tx.bulan_idx}`];
+                if (!tx.lunas || !x || !x.resi || !rows[i]) return;
+                const t = document.createElement('button');
+                t.type = 'button';
+                t.className = 'block text-[9px] font-mono font-semibold text-sky-700 underline';
+                t.textContent = x.resi;
+                t.onclick = () => buka(x.resi, kode);
+                rows[i].cells[0].appendChild(t);
+            });
+    };
+})();
+</script>
 </body>
 </html>
