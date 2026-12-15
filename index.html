@@ -1857,7 +1857,14 @@
             .filter(tx => tx.bulan_idx >= mulai && tx.bulan_idx <= akhir)
             .forEach((tx, i) => {
                 const x = perBulan[`${kode}|${tx.bulan_idx}`];
-                if (!tx.lunas || !x || !x.resi || !rows[i]) return;
+                if (!tx.lunas || !rows[i]) return;
+                if (!x || !x.resi) {
+                    const s = document.createElement('span');
+                    s.className = 'block text-[9px] text-amber-600';
+                    s.textContent = 'No. kwitansi kosong';
+                    rows[i].cells[0].appendChild(s);
+                    return;
+                }
                 const t = document.createElement('button');
                 t.type = 'button';
                 t.className = 'block text-[9px] font-mono font-semibold text-sky-700 underline';
