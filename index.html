@@ -319,14 +319,15 @@
                 </div>
             </div>
             
-            <div class="p-2 overflow-y-auto custom-scrollbar flex-1 bg-white">
+            <div class="p-1 sm:p-2 overflow-y-auto custom-scrollbar flex-1 bg-white">
                 <table class="w-full text-left border-collapse table-fixed">
                     <thead>
-                        <tr class="border-b border-gray-200 text-gray-400 font-bold uppercase text-[9px] tracking-wider bg-gray-50/50">
-                            <th class="py-1.5 px-2 w-[33%] text-left">Bulan</th>
-                            <th class="py-1.5 px-1 w-[35%] text-left">Tgl Terima</th>
-                            <th class="py-1.5 px-1 w-[17%] text-right">Rupiah</th>
-                            <th class="py-1.5 px-2 w-[15%] text-center">Status</th>
+                        <tr class="border-b border-gray-200 text-gray-400 font-bold uppercase text-[8px] sm:text-[9px] sm:tracking-wider bg-gray-50/50">
+                            <th class="py-1.5 px-1 w-[28%] text-left">Bulan</th>
+                            <th class="py-1.5 px-1 w-[20%] text-left whitespace-nowrap">Tgl Terima</th>
+                            <th class="py-1.5 px-1 w-[25%] text-center">Kwitansi</th>
+                            <th class="py-1.5 px-1 w-[14%] text-right">Rupiah</th>
+                            <th class="py-1.5 px-1 w-[13%] text-center">Status</th>
                         </tr>
                     </thead>
                     <tbody id="modal-table-rows" class="divide-y divide-gray-100">
@@ -1315,10 +1316,11 @@
                 const tr = document.createElement('tr');
                 tr.className = tx.lunas ? "hover:bg-gray-50 bg-green-50/20 text-gray-900" : "hover:bg-gray-50 text-gray-400 bg-gray-50/10";
                 tr.innerHTML = `
-                    <td class="py-1 px-2 text-[10px] sm:text-xs font-semibold overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-900' : 'text-gray-400'}">${tx.label_bulan}</td>
-                    <td class="py-1 px-1 text-[10px] sm:text-xs font-mono overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-700' : 'text-gray-400'}">${tglPerangkatHP}</td>
-                    <td class="py-1 px-1 text-[10px] sm:text-xs font-mono font-bold text-right ${tx.lunas ? 'text-emerald-700' : 'text-gray-400'}">${(String(blokAktifDiModal.id_kode).toUpperCase().startsWith('R') || tx.nominal === 1) ? '–' : formatRupiah(tx.nominal)}</td>
-                    <td class="py-1 px-2 text-center whitespace-nowrap">
+                    <td class="py-1 px-1 text-[9px] min-[360px]:text-[10px] sm:text-xs font-semibold overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-900' : 'text-gray-400'}">${tx.label_bulan}</td>
+                    <td class="py-1 px-1 text-[9px] min-[360px]:text-[10px] sm:text-xs font-mono overflow-hidden truncate whitespace-nowrap text-left ${tx.lunas ? 'text-gray-700' : 'text-gray-400'}">${tglPerangkatHP}</td>
+                    <td class="py-1 px-0 text-center whitespace-nowrap text-[9px] text-gray-300">-</td>
+                    <td class="py-1 px-1 text-[9px] min-[360px]:text-[10px] sm:text-xs font-mono font-bold text-right ${tx.lunas ? 'text-emerald-700' : 'text-gray-400'}">${(String(blokAktifDiModal.id_kode).toUpperCase().startsWith('R') || tx.nominal === 1) ? '–' : formatRupiah(tx.nominal)}</td>
+                    <td class="py-1 px-0 text-center whitespace-nowrap">
                         ${tx.lunas ? `<span class="bg-green-600 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-sm">LUNAS</span>` : `<span class="bg-gray-200 text-gray-400 text-[8px] font-bold px-1 py-0.5 rounded">BELUM</span>`}
                     </td>
                 `;
@@ -1843,7 +1845,7 @@
         }
     };
 
-    // Tampilkan nomor kwitansi di samping tanggal terima pada laporan tiap blok
+    // Isi kolom Kwitansi pada laporan tiap blok pada laporan tiap blok
     const tabelAsli = refreshModalTable;
     refreshModalTable = function () {
         tabelAsli();
@@ -1861,12 +1863,10 @@
                 if (!x || !x.resi) return;
                 const t = document.createElement('button');
                 t.type = 'button';
-                t.className = 'inline-block sm:ml-1.5 text-[9px] font-mono font-semibold text-sky-700 underline';
+                t.className = 'text-[8px] min-[360px]:text-[9px] sm:text-xs font-mono font-semibold text-sky-700 underline';
                 t.textContent = x.resi;
                 t.onclick = () => buka(x.resi, kode);
-                const sel = rows[i].cells[1];   // kolom Tgl Terima
-                sel.classList.remove('truncate', 'whitespace-nowrap');
-                sel.appendChild(t);
+                rows[i].cells[2].replaceChildren(t);   // kolom Kwitansi
             });
     };
 })();
