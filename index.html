@@ -323,10 +323,10 @@
                 <table class="w-full text-left border-collapse table-fixed">
                     <thead>
                         <tr class="border-b border-gray-200 text-gray-400 font-bold uppercase text-[9px] tracking-wider bg-gray-50/50">
-                            <th class="py-1.5 px-2 w-[32%] text-left">Bulan</th>
-                            <th class="py-1.5 px-1 w-[26%] text-left">Tgl Terima</th>
-                            <th class="py-1.5 px-1 w-[24%] text-right">Rupiah</th>
-                            <th class="py-1.5 px-2 w-[18%] text-center">Status</th>
+                            <th class="py-1.5 px-2 w-[33%] text-left">Bulan</th>
+                            <th class="py-1.5 px-1 w-[35%] text-left">Tgl Terima</th>
+                            <th class="py-1.5 px-1 w-[17%] text-right">Rupiah</th>
+                            <th class="py-1.5 px-2 w-[15%] text-center">Status</th>
                         </tr>
                     </thead>
                     <tbody id="modal-table-rows" class="divide-y divide-gray-100">
@@ -1843,7 +1843,7 @@
         }
     };
 
-    // Tampilkan nomor kwitansi di bawah nama bulan pada laporan tiap blok
+    // Tampilkan nomor kwitansi di samping tanggal terima pada laporan tiap blok
     const tabelAsli = refreshModalTable;
     refreshModalTable = function () {
         tabelAsli();
@@ -1858,19 +1858,15 @@
             .forEach((tx, i) => {
                 const x = perBulan[`${kode}|${tx.bulan_idx}`];
                 if (!tx.lunas || !rows[i]) return;
-                if (!x || !x.resi) {
-                    const s = document.createElement('span');
-                    s.className = 'block text-[9px] text-amber-600';
-                    s.textContent = 'No. kwitansi kosong';
-                    rows[i].cells[0].appendChild(s);
-                    return;
-                }
+                if (!x || !x.resi) return;
                 const t = document.createElement('button');
                 t.type = 'button';
-                t.className = 'block text-[9px] font-mono font-semibold text-sky-700 underline';
+                t.className = 'inline-block sm:ml-1.5 text-[9px] font-mono font-semibold text-sky-700 underline';
                 t.textContent = x.resi;
                 t.onclick = () => buka(x.resi, kode);
-                rows[i].cells[0].appendChild(t);
+                const sel = rows[i].cells[1];   // kolom Tgl Terima
+                sel.classList.remove('truncate', 'whitespace-nowrap');
+                sel.appendChild(t);
             });
     };
 })();
