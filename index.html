@@ -1631,6 +1631,7 @@
                      '- Pembayaran Transfer Bend. RW-009, Rek BCA - M. Sarkhosyi - 4972311468'];
 
     const BULAN = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nop', 'des'];
+    let terakhir = null;   // baris data paling bawah = patokan input terakhir
     let kwitansi = {};     // nomor -> daftar baris
     let perBulan = {};     // "kode|2026-11" -> baris yang berlaku
     let aktif = null;      // kwitansi yang sedang tampil
@@ -1658,12 +1659,16 @@
     }
 
     function bacaKwitansi(teks) {
-        const k = {}, m = {}; let resiAktif = '';
+        const k = {}, m = {}; let resiAktif = '', akhir = null, akhirInput = null;
         pecahCsv(teks).forEach(r => {
             if (r.length < 3) return;
             const [kode, nama, bulan, tgl, bayar, resi] = [0, 1, 2, 3, 4, 5].map(i => (r[i] || '').trim());
             const bk = kode.toLowerCase().replace(/[^a-z0-9]/g, '');
             if (!kode || !bulan || bk.includes('kode') || bk === 'no' || bulan.toLowerCase().includes('faktur')) return;
+
+            const masuk = (r[6] || '').trim().replace(/^0/, '');   // kolom G = tanggal input
+            if (masuk) akhirInput = { tgl: masuk, resi, kode, masuk: true };
+            if (tgl && tgl !== '-') akhir = { tgl: tgl.replace(/^0/, ''), resi, kode };
 
             // Nomor yang muncul lagi (direvisi) menggantikan baris lamanya
             if (resi !== resiAktif) {
@@ -1679,14 +1684,14 @@
             if (p.length >= 3) idx = `${p[2]}-${pemetaanBulanAngka[p[1].toLowerCase()] || '01'}`;
 
             const uang = keAngka(bayar);
-            const baris = { kode, nama, idx, tgl, uang, resi, lunas: uang > 0 && tgl !== '' && tgl !== '-' };
+            const baris = { kode, nama, idx, tgl, masuk, uang, resi, lunas: uang > 0 && tgl !== '' && tgl !== '-' };
             m[`${kode}|${idx}`] = baris;
             if (resi && baris.lunas) {
                 const lama = k[resi].findIndex(x => x.kode === kode && x.idx === idx);
                 if (lama >= 0) k[resi][lama] = baris; else k[resi].push(baris);
             }
         });
-        kwitansi = k; perBulan = m;
+        kwitansi = k; perBulan = m; terakhir = akhirInput || akhir;
     }
 
     // ---------- Pembantu tulisan ----------
@@ -1882,6 +1887,9 @@
     ];
     const urutTgl = t => { const p = (t || '').split(/\s+/); return p.length >= 3 ? `${p[2]}-${pemetaanBulanAngka[p[1].toLowerCase()] || '01'}-${p[0].padStart(2, '0')}` : '0000'; };
 
+    // Kunci pengelompokan: tanggal input (kolom G); baris tanpa kolom G = 'lama' (sebelum konverter baru)
+    const kunciTgl = t => /^\d{4}-\d{2}-\d{2}/.test(t || '') ? t.slice(0, 10) : urutTgl(t);
+    const kunciMasuk = x => x.masuk ? kunciTgl(x.masuk) : 'lama';
     function daftarKwitansiRT(rt) {
         const hasil = [];
         Object.keys(kwitansi).forEach(no => {
@@ -1890,11 +1898,11 @@
             Object.keys(per).forEach(kode => {
                 if (!rt.huruf.includes(kode.charAt(0).toUpperCase())) return;
                 const b = per[kode];
-                hasil.push({ no, kode, nama: b.map(x => x.nama).filter(Boolean).pop() || `Blok ${kode}`, tgl: b[0].tgl,
+                hasil.push({ no, kode, nama: b.map(x => x.nama).filter(Boolean).pop() || `Blok ${kode}`, tgl: b[0].tgl, masuk: b[0].masuk || '',
                              total: b.reduce((a, x) => a + x.uang, 0), sembunyi: b.some(sembunyi), bulan: b.length });
             });
         });
-        return hasil.sort((a, c) => urutTgl(c.tgl).localeCompare(urutTgl(a.tgl)) || c.no.localeCompare(a.no));
+        return hasil.sort((a, c) => (kunciMasuk(c) === 'lama' ? '' : kunciMasuk(c)).localeCompare(kunciMasuk(a) === 'lama' ? '' : kunciMasuk(a)) || urutTgl(c.tgl).localeCompare(urutTgl(a.tgl)) || c.no.localeCompare(a.no));
     }
 
     const layarRT = document.createElement('div');
@@ -1917,7 +1925,7 @@
     function isiRT() {
         const kata = layarRT.querySelector('#rt-cari').value.toLowerCase().trim();
         const isi = layarRT.querySelector('#rt-isi');
-        const semua = daftarKwitansiRT(rtAktif).filter(x => !tglAktif || urutTgl(x.tgl) === tglAktif);
+        const semua = daftarKwitansiRT(rtAktif).filter(x => !tglAktif || kunciMasuk(x) === tglAktif);
         const tampil = semua.filter(x => !kata || (x.no + ' ' + x.kode + ' ' + x.nama).toLowerCase().includes(kata));
         layarRT.querySelector('#rt-jumlah').textContent = kata ? `${tampil.length} dari ${semua.length} kwitansi` : `${semua.length} kwitansi`;
         isi.innerHTML = '';
@@ -1927,11 +1935,11 @@
         }
         let tglTerakhir = '';
         tampil.forEach(x => {
-            if (x.tgl !== tglTerakhir) {
-                tglTerakhir = x.tgl;
+            if (kunciMasuk(x) !== tglTerakhir) {
+                tglTerakhir = kunciMasuk(x);
                 const h = document.createElement('p');
                 h.className = 'text-[10px] font-black text-gray-500 uppercase tracking-wider mt-3 mb-1';
-                h.textContent = 'Diterima ' + x.tgl;
+                h.textContent = x.masuk ? 'Diinput ' + x.masuk : 'Sebelumnya (tanpa tanggal input)';
                 isi.appendChild(h);
             }
             const b = document.createElement('button');
@@ -1941,7 +1949,7 @@
             const n1 = document.createElement('p'); n1.className = 'text-[11px] font-mono font-bold text-sky-700'; n1.textContent = x.no;
             const n2 = document.createElement('p'); n2.className = 'text-xs font-semibold text-gray-800 truncate'; n2.textContent = x.nama;
             const n3 = document.createElement('p'); n3.className = 'text-[10px] text-gray-400';
-            n3.textContent = x.bulan > 1 ? `${x.bulan} bulan` : '1 bulan';
+            n3.textContent = (x.bulan > 1 ? `${x.bulan} bulan` : '1 bulan') + ' · transfer ' + x.tgl;
             kiri.append(n1, n2, n3);
             const kanan = document.createElement('div'); kanan.className = 'text-right flex-shrink-0';
             const t = document.createElement('p'); t.className = 'text-xs font-mono font-bold text-emerald-700'; t.textContent = x.sembunyi ? '–' : angka(x.total);
@@ -1958,7 +1966,7 @@
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
         if (!rt) return;
         rtAktif = rt; tglAktif = tgl || '';
-        const contoh = tglAktif && Object.keys(kwitansi).map(n => kwitansi[n][0].tgl).find(t => urutTgl(t) === tglAktif);
+        const contoh = tglAktif === 'lama' ? 'Sebelumnya' : tglAktif && Object.keys(kwitansi).map(n => kwitansi[n][0].masuk).find(t => t && kunciTgl(t) === tglAktif);
         layarRT.querySelector('#rt-judul').textContent = `${rt.judul} · ${rt.info}` + (contoh ? ` · ${contoh}` : '');
         layarRT.querySelector('#rt-cari').value = '';
         isiRT();
@@ -1980,7 +1988,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
-                <p class="text-gray-500">Pilih tanggal terima, lalu salin tautan tiap RT dan kirim ke grup.</p>
+                <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
                 <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
                 <div id="rt-baris"></div>
             </div>
@@ -1991,19 +1999,20 @@
 
     function segarkanPanelRT() {
         const label = {};
-        Object.keys(kwitansi).forEach(no => kwitansi[no].forEach(x => { label[urutTgl(x.tgl)] = x.tgl; }));
-        const kunci = Object.keys(label).filter(k => k !== '0000').sort().reverse();
+        Object.keys(kwitansi).forEach(no => kwitansi[no].forEach(x => { label[x.masuk ? kunciTgl(x.masuk) : 'lama'] = x.masuk || 'Sebelumnya'; }));
+        const kunci = Object.keys(label).filter(k => k !== '0000' && k !== 'lama').sort().reverse().concat(label.lama ? ['lama'] : []);
         const pilih = panelRT.querySelector('#rt-pilih-tgl');
         const dipilih = pilih.value;
         pilih.innerHTML = kunci.length ? '' : '<option value="">Belum ada kwitansi</option>';
         kunci.forEach(k => pilih.add(new Option(label[k], k)));
-        if (kunci.includes(dipilih)) pilih.value = dipilih;
+        const awal = terakhir && terakhir.masuk ? kunciTgl(terakhir.tgl) : '';
+        if (kunci.includes(dipilih)) pilih.value = dipilih; else if (kunci.includes(awal)) pilih.value = awal;
         const tgl = pilih.value;
         const baris = panelRT.querySelector('#rt-baris');
         baris.innerHTML = '';
         if (!tgl) return;
         DAFTAR_RT.forEach(rt => {
-            const jml = daftarKwitansiRT(rt).filter(x => urutTgl(x.tgl) === tgl).length;
+            const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
             const d = document.createElement('div');
             d.className = 'flex items-center justify-between gap-2 rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1';
             d.innerHTML = `<p class="text-[10px] text-gray-600"><span class="font-semibold text-emerald-700">${rt.judul}</span> <span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml}</span></p>
@@ -2018,6 +2027,24 @@
     }
     panelRT.querySelector('#rt-pilih-tgl').addEventListener('change', segarkanPanelRT);
 
+    // ---------- Keterangan "Data terakhir" ----------
+    function tampilkanTerakhir() {
+        let p = document.getElementById('data-terakhir');
+        if (!p) {
+            const baris = document.getElementById('sync-badge-status').parentElement;
+            p = document.createElement('p');
+            p.id = 'data-terakhir';
+            p.className = 'text-[10px] text-gray-500 mt-1 px-1';
+            baris.insertAdjacentElement('afterend', p);
+        }
+        p.innerHTML = '';
+        if (!terakhir) return;
+        const a = document.createElement('span'); a.textContent = terakhir.masuk ? 'Terakhir diinput: ' : 'Data terakhir: ';
+        const b = document.createElement('span'); b.className = 'font-bold text-gray-700';
+        b.textContent = terakhir.tgl + (terakhir.resi ? ' · ' + terakhir.resi : '');
+        p.append(a, b);
+    }
+
     // ---------- Sambungan ke aplikasi utama ----------
     const prosesAsli = prosesTeksCSV;
     prosesTeksCSV = function (teks) {
@@ -2031,6 +2058,7 @@
         if (h.get('rt') && layarRT.classList.contains('hidden')) bukaRT(h.get('rt'), h.get('tgl'));
         else if (!layarRT.classList.contains('hidden')) isiRT();
         segarkanPanelRT();
+        tampilkanTerakhir();
     };
 
     // Isi kolom Kwitansi pada laporan tiap blok pada laporan tiap blok
