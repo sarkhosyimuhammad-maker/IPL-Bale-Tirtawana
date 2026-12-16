@@ -40,6 +40,7 @@ const masterJanji=fetch(MASTER_URL+"&t="+Date.now()).then(r=>{if(!r.ok)throw 0;r
 }).catch(()=>{document.getElementById('status-master').innerHTML='<span class="err">Daftar Blok tidak bisa dibaca, kolom nama akan kosong. Coba muat ulang halaman.</span>';});
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 let barisCsv=[];
+function tglHariIni(){const t=new Date();return `${String(t.getDate()).padStart(2,'0')} ${BLN[t.getMonth()]} ${t.getFullYear()}`;}   // tanggal komputer saat ini, mis. 17 Des 2026
 function tglIndo(iso){const [y,m,d]=iso.split('-');return `${d} ${BLN[parseInt(m,10)-1]} ${y}`;}
 function rupiah(n){return n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function esc(s){s=String(s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
@@ -74,13 +75,16 @@ document.getElementById('berkas').addEventListener('change',async e=>{
   const tanpaNama=[...new Set(barisCsv.filter(r=>!r[1]).map(r=>r[0]))];
   if(masterSiap&&tanpaNama.length) h+=`<br><span class="err">Kode tidak ada di Daftar Blok:</span> ${tanpaNama.join(', ')}`;
   if(galat.length) h+=`<br><span class="err">Perlu dicek:</span><br>`+galat.map(x=>'• '+x).join('<br>');
+  if(barisCsv.length) h+=`<br>Kolom <b>Tgl input</b> otomatis terisi <b>${tglHariIni()}</b> (tanggal komputer saat Unduh CSV).`;
   info.innerHTML=h;
   document.getElementById('unduh').disabled=!barisCsv.length;
-  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Nama blok</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th></tr>'+
-    barisCsv.slice(0,200).map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="err">?</span>'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Nama blok</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th><th>Tgl input</th></tr>'+
+    barisCsv.slice(0,200).map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="err">?</span>'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${tglHariIni()}</td></tr>`).join('');
 });
 document.getElementById('unduh').addEventListener('click',()=>{
-  const csv=barisCsv.map(r=>r.map(esc).join(',')).join('\r\n')+'\r\n';
+  // Kolom G = tanggal input, otomatis dari tanggal komputer saat tombol Unduh CSV ditekan
+  const tglInput=tglHariIni();
+  const csv=barisCsv.map(r=>r.concat([tglInput]).map(esc).join(',')).join('\r\n')+'\r\n';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const t=new Date();
