@@ -1984,9 +1984,12 @@
     panelRT.innerHTML = `
         <details class="group bg-white rounded-2xl shadow-md border-2 border-emerald-500 overflow-hidden">
             <summary class="list-none cursor-pointer px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors [&::-webkit-details-marker]:hidden">
-                <span class="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    Kwitansi RT per Tanggal Input</span>
+                <div class="min-w-0">
+                    <span class="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Kwitansi RT per Tanggal Input</span>
+                    <p id="rt-ringkas" class="text-[10px] font-semibold text-gray-500 mt-0.5 pl-5"></p>
+                </div>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
@@ -2012,7 +2015,20 @@
         const tgl = pilih.value;
         const baris = panelRT.querySelector('#rt-baris');
         baris.innerHTML = '';
+        const ringkas = panelRT.querySelector('#rt-ringkas');
+        ringkas.textContent = '';
         if (!tgl) return;
+        // Rentang nomor kwitansi pada tanggal input terpilih, ditulis 3 angka terakhir: 082 – 090
+        const urutNo = no => parseInt((no.match(/(\d+)\D*$/) || [0, 0])[1], 10);
+        const tiga = no => no;   // nomor ditulis lengkap, sama seperti di kwitansi
+        const nomor = Object.keys(kwitansi).filter(no => kwitansi[no].some(x => (x.masuk ? kunciTgl(x.masuk) : 'lama') === tgl)).sort((a, c) => urutNo(a) - urutNo(c));
+        if (nomor.length) {
+            // Tiap nomor tidak boleh terpotong di tengah; kalau sempit, pindah baris sebelum/sesudah "s.d"
+            const kotak = t => { const e = document.createElement('span'); e.className = 'whitespace-nowrap'; e.textContent = t; return e; };
+            ringkas.append(kotak(tiga(nomor[0])));
+            // awalan P-IPL- cukup ditulis sekali, di nomor pertama
+            if (nomor.length > 1) ringkas.append(' ', kotak('s.d'), ' ', kotak(tiga(nomor[nomor.length - 1]).replace(/^\D+/, '')));
+        }
         DAFTAR_RT.forEach(rt => {
             const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
             const d = document.createElement('div');
@@ -2029,24 +2045,6 @@
     }
     panelRT.querySelector('#rt-pilih-tgl').addEventListener('change', segarkanPanelRT);
 
-    // ---------- Keterangan "Data terakhir" ----------
-    function tampilkanTerakhir() {
-        let p = document.getElementById('data-terakhir');
-        if (!p) {
-            const baris = document.getElementById('sync-badge-status').parentElement;
-            p = document.createElement('p');
-            p.id = 'data-terakhir';
-            p.className = 'text-[10px] text-gray-500 mt-1 px-1';
-            baris.insertAdjacentElement('afterend', p);
-        }
-        p.innerHTML = '';
-        if (!terakhir) return;
-        const a = document.createElement('span'); a.textContent = terakhir.masuk ? 'Terakhir diinput: ' : 'Data terakhir: ';
-        const b = document.createElement('span'); b.className = 'font-bold text-gray-700';
-        b.textContent = terakhir.tgl + (terakhir.resi ? ' · ' + terakhir.resi : '');
-        p.append(a, b);
-    }
-
     // ---------- Sambungan ke aplikasi utama ----------
     const prosesAsli = prosesTeksCSV;
     prosesTeksCSV = function (teks) {
@@ -2060,7 +2058,6 @@
         if (h.get('rt') && layarRT.classList.contains('hidden')) bukaRT(h.get('rt'), h.get('tgl'));
         else if (!layarRT.classList.contains('hidden')) isiRT();
         segarkanPanelRT();
-        tampilkanTerakhir();
     };
 
     // Isi kolom Kwitansi pada laporan tiap blok pada laporan tiap blok
