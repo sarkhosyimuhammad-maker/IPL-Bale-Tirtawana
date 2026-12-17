@@ -1993,7 +1993,7 @@
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
                 <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
-                <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-[10px] min-[340px]:text-[11px] min-[360px]:text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+                <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-[8.5px] min-[340px]:text-[9.5px] min-[375px]:text-[11px] min-[410px]:text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
                 <div id="rt-baris"></div>
             </div>
         </details>`;
@@ -2008,12 +2008,12 @@
         const pilih = panelRT.querySelector('#rt-pilih-tgl');
         const dipilih = pilih.value;
         pilih.innerHTML = kunci.length ? '' : '<option value="">Belum ada kwitansi</option>';
-        // Rentang nomor kwitansi per tanggal input, ditulis di dalam pilihan: 16 Des 2026 · P-IPL-0005078 s.d 0005081
+        // Rentang nomor kwitansi per tanggal input, ditulis di dalam pilihan: 16 Des 2026    P-IPL-0005078 s.d P-IPL-0005081
         const urutNo = no => parseInt((no.match(/(\d+)\D*$/) || [0, 0])[1], 10);
         const per = {};
         Object.keys(kwitansi).forEach(no => new Set(kwitansi[no].map(x => x.masuk ? kunciTgl(x.masuk) : 'lama')).forEach(k => (per[k] = per[k] || []).push(no)));
         Object.keys(per).forEach(k => per[k].sort((a, c) => urutNo(a) - urutNo(c)));
-        const teksRentang = k => { const a = per[k] || []; return a.length ? ' · ' + a[0] + (a.length > 1 ? ' s.d ' + a[a.length - 1].replace(/^\D+/, '') : '') : ''; };
+        const teksRentang = k => { const a = per[k] || []; return a.length ? '\u00A0\u00A0\u00A0\u00A0' + a[0] + (a.length > 1 ? ' s.d ' + a[a.length - 1] : '') : ''; };
         kunci.forEach(k => pilih.add(new Option(label[k] + teksRentang(k), k)));
         const awal = terakhir && terakhir.masuk ? kunciTgl(terakhir.tgl) : '';
         if (kunci.includes(dipilih)) pilih.value = dipilih; else if (kunci.includes(awal)) pilih.value = awal;
