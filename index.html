@@ -1988,13 +1988,15 @@
                     <span class="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         Kwitansi RT per Tanggal Input</span>
-                    <p id="rt-ringkas" class="text-[10px] font-semibold text-gray-500 mt-0.5 pl-5"></p>
                 </div>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
                 <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
-                <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+                <div class="flex items-center gap-2">
+                    <select id="rt-pilih-tgl" class="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+                    <div id="rt-rentang" class="flex-shrink-0 text-right text-[9px] leading-tight font-semibold text-gray-600"></div>
+                </div>
                 <div id="rt-baris"></div>
             </div>
         </details>`;
@@ -2015,19 +2017,16 @@
         const tgl = pilih.value;
         const baris = panelRT.querySelector('#rt-baris');
         baris.innerHTML = '';
-        const ringkas = panelRT.querySelector('#rt-ringkas');
-        ringkas.textContent = '';
+        const rentang = panelRT.querySelector('#rt-rentang');
+        rentang.innerHTML = '';
         if (!tgl) return;
-        // Rentang nomor kwitansi pada tanggal input terpilih, ditulis 3 angka terakhir: 082 – 090
+        // Rentang nomor kwitansi pada tanggal input terpilih, nomor lengkap, huruf kecil agar muat di HP
         const urutNo = no => parseInt((no.match(/(\d+)\D*$/) || [0, 0])[1], 10);
-        const tiga = no => no;   // nomor ditulis lengkap, sama seperti di kwitansi
         const nomor = Object.keys(kwitansi).filter(no => kwitansi[no].some(x => (x.masuk ? kunciTgl(x.masuk) : 'lama') === tgl)).sort((a, c) => urutNo(a) - urutNo(c));
+        const baris1 = t => { const e = document.createElement('div'); e.className = 'whitespace-nowrap'; e.textContent = t; rentang.appendChild(e); };
         if (nomor.length) {
-            // Tiap nomor tidak boleh terpotong di tengah; kalau sempit, pindah baris sebelum/sesudah "s.d"
-            const kotak = t => { const e = document.createElement('span'); e.className = 'whitespace-nowrap'; e.textContent = t; return e; };
-            ringkas.append(kotak(tiga(nomor[0])));
-            // awalan P-IPL- cukup ditulis sekali, di nomor pertama
-            if (nomor.length > 1) ringkas.append(' ', kotak('s.d'), ' ', kotak(tiga(nomor[nomor.length - 1]).replace(/^\D+/, '')));
+            baris1(nomor[0]);
+            if (nomor.length > 1) baris1('s.d ' + nomor[nomor.length - 1]);
         }
         DAFTAR_RT.forEach(rt => {
             const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
