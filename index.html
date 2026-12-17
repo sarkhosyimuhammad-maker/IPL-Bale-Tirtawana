@@ -1993,10 +1993,7 @@
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
                 <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
-                <div class="flex items-center gap-2">
-                    <select id="rt-pilih-tgl" class="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-1.5 text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
-                    <div id="rt-rentang" class="flex-shrink-0 text-right text-[9px] leading-tight font-semibold text-gray-600"></div>
-                </div>
+                <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-[10px] min-[340px]:text-[11px] min-[360px]:text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
                 <div id="rt-baris"></div>
             </div>
         </details>`;
@@ -2011,23 +2008,19 @@
         const pilih = panelRT.querySelector('#rt-pilih-tgl');
         const dipilih = pilih.value;
         pilih.innerHTML = kunci.length ? '' : '<option value="">Belum ada kwitansi</option>';
-        kunci.forEach(k => pilih.add(new Option(label[k], k)));
+        // Rentang nomor kwitansi per tanggal input, ditulis di dalam pilihan: 16 Des 2026 · P-IPL-0005078 s.d 0005081
+        const urutNo = no => parseInt((no.match(/(\d+)\D*$/) || [0, 0])[1], 10);
+        const per = {};
+        Object.keys(kwitansi).forEach(no => new Set(kwitansi[no].map(x => x.masuk ? kunciTgl(x.masuk) : 'lama')).forEach(k => (per[k] = per[k] || []).push(no)));
+        Object.keys(per).forEach(k => per[k].sort((a, c) => urutNo(a) - urutNo(c)));
+        const teksRentang = k => { const a = per[k] || []; return a.length ? ' · ' + a[0] + (a.length > 1 ? ' s.d ' + a[a.length - 1].replace(/^\D+/, '') : '') : ''; };
+        kunci.forEach(k => pilih.add(new Option(label[k] + teksRentang(k), k)));
         const awal = terakhir && terakhir.masuk ? kunciTgl(terakhir.tgl) : '';
         if (kunci.includes(dipilih)) pilih.value = dipilih; else if (kunci.includes(awal)) pilih.value = awal;
         const tgl = pilih.value;
         const baris = panelRT.querySelector('#rt-baris');
         baris.innerHTML = '';
-        const rentang = panelRT.querySelector('#rt-rentang');
-        rentang.innerHTML = '';
         if (!tgl) return;
-        // Rentang nomor kwitansi pada tanggal input terpilih, nomor lengkap, huruf kecil agar muat di HP
-        const urutNo = no => parseInt((no.match(/(\d+)\D*$/) || [0, 0])[1], 10);
-        const nomor = Object.keys(kwitansi).filter(no => kwitansi[no].some(x => (x.masuk ? kunciTgl(x.masuk) : 'lama') === tgl)).sort((a, c) => urutNo(a) - urutNo(c));
-        const baris1 = t => { const e = document.createElement('div'); e.className = 'whitespace-nowrap'; e.textContent = t; rentang.appendChild(e); };
-        if (nomor.length) {
-            baris1(nomor[0]);
-            if (nomor.length > 1) baris1('s.d ' + nomor[nomor.length - 1]);
-        }
         DAFTAR_RT.forEach(rt => {
             const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
             const d = document.createElement('div');
