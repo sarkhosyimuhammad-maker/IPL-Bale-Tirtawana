@@ -2059,14 +2059,6 @@
                 <button id="lap-tutup" class="text-2xl leading-none px-2 text-gray-600" aria-label="Tutup">&times;</button>
             </div>
             <div id="lap-kotak" class="rounded-xl p-1.5" style="background:#dcf8c6"></div>
-            <div class="mt-3 bg-white rounded-xl border border-emerald-200 p-3 text-[11px] text-gray-600">
-                <p>Screenshot bagian <b class="text-emerald-700">hijau</b> di atas, tempel di grup WA, lalu tulis link ini di bawahnya:</p>
-                <div class="flex gap-2 mt-2">
-                    <button id="lap-salin" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg bg-[#1f6f54] text-white active:scale-95">Salin link warga</button>
-                    <button id="lap-daftar" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg border-2 border-emerald-600 text-emerald-700 bg-white active:scale-95">Lihat daftar kwitansi</button>
-                </div>
-                <p id="lap-pesan" class="text-[10px] text-emerald-700 mt-1 min-h-[12px]"></p>
-            </div>
         </div>`;
     document.body.appendChild(layarLap);
 
@@ -2094,13 +2086,10 @@
         if (!rt) return;
         rtAktif = rt; tglAktif = tgl || '';
         isiLaporan();
-        layarLap.querySelector('#lap-pesan').textContent = '';
         layarLap.classList.remove('hidden');
     }
     const tautanLap = (id, tgl) => location.href.split('#')[0] + '#lap=' + id + (tgl ? '&tgl=' + tgl : '');
     layarLap.querySelector('#lap-tutup').onclick = () => { layarLap.classList.add('hidden'); history.replaceState(null, '', location.pathname + location.search); };
-    layarLap.querySelector('#lap-salin').onclick = () => { salinTeks(tautanRT(rtAktif.id, tglAktif), 'lap-warga', 'Link warga'); layarLap.querySelector('#lap-pesan').textContent = 'Link warga disalin. Tempel di bawah gambar di WA.'; };
-    layarLap.querySelector('#lap-daftar').onclick = () => { layarLap.classList.add('hidden'); bukaRT(rtAktif.id, tglAktif); };
 
     function bukaRT(id, tgl) {
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
@@ -2132,7 +2121,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
-                <p class="text-gray-500">Pilih tanggal input. <b>Link Pak RT</b> membuka gambar laporan untuk di-screenshot; <b>Link warga</b> membuka daftar kwitansi untuk diunduh.</p>
+                <p class="text-gray-500">Pilih tanggal input. <b>Buka</b> menampilkan gambar laporan untuk di-screenshot; <b>Link</b> disalin lalu ditulis di bawah gambar di WhatsApp.</p>
                 <div class="relative">
                     <select id="rt-pilih-tgl" class="hidden" aria-hidden="true" tabindex="-1"></select>
                     <button type="button" id="rt-tgl-tombol" class="w-full flex items-center gap-1 border border-gray-300 rounded-lg px-2 py-1.5 bg-white font-bold text-gray-800 text-[10px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
@@ -2175,12 +2164,10 @@
             d.className = 'rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1.5';
             d.innerHTML = `<p class="text-[10px] text-gray-600"><span class="font-semibold text-emerald-700">${rt.judul}</span> <span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml} kwitansi</span></p>
                 <div class="flex gap-1 mt-1">
-                    <button type="button" data-rt class="flex-1 bg-[#1f6f54] active:scale-95 text-white text-[9px] font-semibold py-1 text-center rounded-full"><span id="label-salin-lap${rt.id}">Link Pak RT</span></button>
-                    <button type="button" data-warga class="flex-1 bg-[#c2410c] active:scale-95 text-white text-[9px] font-semibold py-1 text-center rounded-full"><span id="label-salin-rt${rt.id}">Link warga</span></button>
-                    <button type="button" data-buka class="flex-1 border border-emerald-600 text-emerald-700 bg-white active:scale-95 text-[9px] font-semibold py-1 text-center rounded-full">Buka</button>
+                    <button type="button" data-warga class="flex-1 bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold py-1 text-center rounded-full"><span id="label-salin-rt${rt.id}">Link</span></button>
+                    <button type="button" data-buka class="flex-1 bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold py-1 text-center rounded-full">Buka</button>
                 </div>`;
-            d.querySelector('[data-rt]').onclick = () => salinTeks(tautanLap(rt.id, tgl), 'lap' + rt.id, `Link Pak RT ${rt.judul} ${label[tgl]}`, 'Link Pak RT');
-            d.querySelector('[data-warga]').onclick = () => salinTeks(tautanRT(rt.id, tgl), 'rt' + rt.id, `Link warga ${rt.judul} ${label[tgl]}`, 'Link warga');
+            d.querySelector('[data-warga]').onclick = () => salinTeks(tautanRT(rt.id, tgl), 'rt' + rt.id, `Link ${rt.judul} ${label[tgl]}`, 'Link');
             d.querySelector('[data-buka]').onclick = () => bukaLaporan(rt.id, tgl);
             baris.appendChild(d);
         });
