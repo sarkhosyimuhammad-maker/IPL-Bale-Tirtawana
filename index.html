@@ -2032,7 +2032,8 @@
     layarLap.style.zIndex = 52;
     layarLap.innerHTML = `
         <div class="max-w-md mx-auto">
-            <div class="px-1 pt-1"><div id="lap-kotak" class="rounded-lg overflow-hidden bg-white" style="border:1px solid #6ee7b7"></div></div>
+            <div class="px-0.5 pt-0.5"><div id="lap-kotak" class="rounded-lg overflow-hidden bg-white" style="border:1px solid #6ee7b7"></div></div>
+            <div id="lap-teks" class="px-3 pt-2.5 text-[14px] leading-snug text-gray-900"></div>
             <div class="py-3 text-center"><button id="lap-tutup" type="button" class="text-[11px] font-semibold px-6 py-1.5 rounded-full border border-emerald-600 text-emerald-700 bg-white active:scale-95">Tutup</button></div>
         </div>`;
     document.body.appendChild(layarLap);
@@ -2054,7 +2055,8 @@
                 <table class="w-full text-[11px]"><thead><tr class="bg-emerald-50 text-emerald-800 font-bold text-left"><th class="px-2 py-1.5">Blok</th><th>Bulan</th><th>No. Kwitansi</th><th class="px-2 text-right">Jumlah</th></tr></thead><tbody>${baris || '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada kwitansi.</td></tr>'}</tbody></table>
                 <div class="px-2 py-2 bg-green-50 flex justify-between text-[11px] font-bold text-emerald-900"><span>Total ${dt.length} kwitansi</span><span></span></div>
             </div>
-            <div class="bg-white px-3 py-2 text-[14px] leading-snug text-gray-900">Terima kasih Bapak/Ibu 🙏<br><b>Kwitansi klik link di bawah ini :</b></div>`;
+            `;
+        layarLap.querySelector('#lap-teks').innerHTML = 'Terima kasih Bapak/Ibu 🙏<br><b>Kwitansi klik link di bawah ini :</b>';
     }
     function bukaLaporan(id, tgl) {
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
