@@ -1996,11 +1996,10 @@
         return daftarKwitansiRT(rtAktif).filter(x => !tglAktif || kunciMasuk(x) === tglAktif).sort((a, c) => a.no.localeCompare(c.no));
     }
     function gambarLaporan() {
-        const dt = daftarLaporan(), W = 720, S = 2, M = 16, bar = 128, baris = 46, kaki = 56;
-        const cv = document.createElement('canvas'); cv.width = (W + 2 * M) * S; cv.height = (bar + 40 + dt.length * baris + kaki + 96 + 2 * M) * S;
+        const dt = daftarLaporan(), W = 720, S = 2, bar = 128, baris = 46, kaki = 56;
+        const cv = document.createElement('canvas'); cv.width = W * S; cv.height = (bar + 40 + dt.length * baris + kaki) * S;
         const c = cv.getContext('2d'); c.scale(S, S);
-        c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
-        c.translate(M, M);
+        c.fillStyle = '#fff'; c.fillRect(0, 0, W, cv.height);
         c.fillStyle = '#059669'; c.fillRect(0, 0, W, bar);
         c.fillStyle = '#d1fae5'; c.font = '16px Arial, sans-serif'; c.fillText('Perumahan Baletirtawana · RW 009', 24, 34);
         c.fillStyle = '#fff'; c.font = 'bold 30px Arial, sans-serif'; c.fillText(`Penerimaan IPL · ${rtAktif.judul} (${rtAktif.info})`, 24, 74);
@@ -2020,14 +2019,11 @@
         });
         c.fillStyle = '#f0fdf4'; c.fillRect(0, y, W, kaki);
         c.fillStyle = '#065f46'; c.font = 'bold 18px Arial, sans-serif'; c.fillText(`Total ${dt.length} kwitansi`, 24, y + 35);
-        c.strokeStyle = '#6ee7b7'; c.lineWidth = 6; c.strokeRect(3, 3, W - 6, y + kaki - 3);
-        c.fillStyle = '#111827'; c.font = '26px Arial, sans-serif'; c.fillText('Terima kasih Bapak/Ibu 🙏', 24, y + kaki + 38);
-        c.font = 'bold 26px Arial, sans-serif'; c.fillText('Kwitansi klik link di bawah ini :', 24, y + kaki + 76);
         return cv;
     }
     function teksLaporan() {
         
-        return `Terima kasih Bapak/Ibu 🙏\n\nKwitansi klik link di bawah ini :\n` + tautanRT(rtAktif.id, tglAktif);
+        return `Terima kasih Bapak/Ibu 🙏\n\nKwitansi bisa diunduh, klik link di bawah ini:\n` + tautanRT(rtAktif.id, tglAktif);
     }
     const hx = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // ---- Halaman laporan untuk Pak RT: tampil seperti gambar laporan, tinggal screenshot dan tempel di grup WA ----
@@ -2036,9 +2032,8 @@
     layarLap.style.zIndex = 52;
     layarLap.innerHTML = `
         <div class="max-w-md mx-auto">
-            <div class="px-6 pt-4"><div id="lap-kotak" class="rounded-lg overflow-hidden bg-white" style="border:3px solid #6ee7b7"></div></div>
-            <div id="lap-teks" class="px-9 pt-2.5 text-[14px] leading-snug text-gray-900"></div>
-            <div class="py-3 text-center flex justify-center gap-2"><button id="lap-tutup" type="button" class="text-[11px] font-semibold px-6 py-1.5 rounded-full border border-emerald-600 text-emerald-700 bg-white active:scale-95">Tutup</button></div>
+            <div class="px-2 pt-2"><div id="lap-kotak" class="p-1.5 rounded-xl" style="background:#dcf8c6"></div></div>
+            <div class="py-3 text-center"><button id="lap-tutup" type="button" class="text-[11px] font-semibold px-6 py-1.5 rounded-full border border-emerald-600 text-emerald-700 bg-white active:scale-95">Tutup</button></div>
         </div>`;
     document.body.appendChild(layarLap);
 
@@ -2050,7 +2045,7 @@
             return `<tr class="border-b border-gray-100"><td class="px-2 py-1.5 font-bold text-gray-900">${hx(x.nama.split('|')[0].trim().replace(/^Blok\s+/i, ''))}</td><td class="py-1.5">${x.bulan} bln</td><td class="py-1.5 font-mono text-[10.5px]">${hx(x.no)}</td><td class="px-2 py-1.5 text-right">${x.sembunyi ? '–' : angka(x.total)}</td></tr>`;
         }).join('');
         layarLap.querySelector('#lap-kotak').innerHTML = `
-            <div class="bg-white overflow-hidden">
+            <div class="bg-white rounded-lg overflow-hidden">
                 <div class="bg-emerald-600 text-white px-3 py-2.5">
                     <p class="text-[10px] text-emerald-100">Perumahan Baletirtawana · RW 009</p>
                     <p class="text-[15px] font-black leading-tight">Penerimaan IPL · ${hx(rtAktif.judul)} (${hx(rtAktif.info)})</p>
@@ -2059,8 +2054,7 @@
                 <table class="w-full text-[11px]"><thead><tr class="bg-emerald-50 text-emerald-800 font-bold text-left"><th class="px-2 py-1.5">Blok</th><th>Bulan</th><th>No. Kwitansi</th><th class="px-2 text-right">Jumlah</th></tr></thead><tbody>${baris || '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada kwitansi.</td></tr>'}</tbody></table>
                 <div class="px-2 py-2 bg-green-50 flex justify-between text-[11px] font-bold text-emerald-900"><span>Total ${dt.length} kwitansi</span><span></span></div>
             </div>
-            `;
-        layarLap.querySelector('#lap-teks').innerHTML = 'Terima kasih Bapak/Ibu 🙏<br><b>Kwitansi klik link di bawah ini :</b>';
+            <div class="px-1.5 pt-2 pb-1 text-[12.5px] leading-snug text-gray-900">Terima kasih Bapak/Ibu 🙏<br><b>Kwitansi bisa diunduh, klik link di bawah ini:</b></div>`;
     }
     function bukaLaporan(id, tgl) {
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
