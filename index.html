@@ -1939,11 +1939,6 @@
         <div class="p-3 flex-shrink-0">
             <input id="rt-cari" type="search" placeholder="Cari blok atau nomor kwitansi..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs outline-none focus:border-emerald-500 bg-white">
             <p id="rt-jumlah" class="text-[10px] text-gray-500 mt-1"></p>
-            <div class="flex gap-2 mt-2">
-                <button id="rt-gambar" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg bg-[#1f6f54] text-white active:scale-95">Unduh gambar laporan</button>
-                <button id="rt-teks" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg border-2 border-emerald-600 text-emerald-700 bg-white active:scale-95">Salin teks + link</button>
-            </div>
-            <p id="rt-pesan" class="text-[10px] text-emerald-700 mt-1 min-h-[12px]"></p>
         </div>
         <div id="rt-isi" class="flex-1 overflow-y-auto px-3 pb-6"></div>`;
     document.body.appendChild(layarRT);
@@ -2030,23 +2025,6 @@
         
         return `Terima kasih Bapak/Ibu 🙏\n\nKwitansi bisa diunduh, klik link di bawah ini:\n` + tautanRT(rtAktif.id, tglAktif);
     }
-    const pesanRT = t => { const p = layarRT.querySelector('#rt-pesan'); p.textContent = t; setTimeout(() => { if (p.textContent === t) p.textContent = ''; }, 4000); };
-    layarRT.querySelector('#rt-teks').onclick = () => { salinTeks(teksLaporan(), 'laporan-rt', 'Teks laporan'); pesanRT('Teks + link disalin. Tempel di keterangan gambar WhatsApp.'); };
-    layarRT.querySelector('#rt-gambar').onclick = () => {
-        if (!daftarLaporan().length) { pesanRT('Belum ada kwitansi untuk dibuat gambar.'); return; }
-        if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
-            if (location.protocol.startsWith('http')) { bukaTautan(tautanRT(rtAktif.id, tglAktif)); pesanRT('Dibuka di browser. Tekan "Unduh gambar laporan" di sana.'); }
-            else pesanRT('Unduh gambar hanya bisa lewat browser (Chrome).');
-            return;
-        }
-        gambarLaporan().toBlob(blob => {
-            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-            a.download = `Laporan_IPL_${rtAktif.id}_${tglAktif || 'semua'}.png`; document.body.appendChild(a); a.click();
-            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-            pesanRT('Gambar laporan terunduh.');
-        }, 'image/png');
-    };
-
     const hx = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // ---- Halaman laporan untuk Pak RT: tampil seperti gambar laporan, tinggal screenshot dan tempel di grup WA ----
     const layarLap = document.createElement('div');
