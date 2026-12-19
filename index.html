@@ -1939,6 +1939,11 @@
         <div class="p-3 flex-shrink-0">
             <input id="rt-cari" type="search" placeholder="Cari blok atau nomor kwitansi..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs outline-none focus:border-emerald-500 bg-white">
             <p id="rt-jumlah" class="text-[10px] text-gray-500 mt-1"></p>
+            <div class="flex gap-2 mt-2">
+                <button id="rt-gambar" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg bg-[#1f6f54] text-white active:scale-95">Unduh gambar laporan</button>
+                <button id="rt-teks" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg border-2 border-emerald-600 text-emerald-700 bg-white active:scale-95">Salin teks + link</button>
+            </div>
+            <p id="rt-pesan" class="text-[10px] text-emerald-700 mt-1 min-h-[12px]"></p>
         </div>
         <div id="rt-isi" class="flex-1 overflow-y-auto px-3 pb-6"></div>`;
     document.body.appendChild(layarRT);
@@ -1964,40 +1969,84 @@
                 h.textContent = x.masuk ? 'Diinput ' + x.masuk : 'Sebelumnya (tanpa tanggal input)';
                 isi.appendChild(h);
             }
-            // Kartu: blok saja (tanpa nama warga), dengan tombol Lihat, Unduh PDF, dan Salin tautan
+            // Satu baris per kwitansi: blok saja (tanpa nama warga), tombol Lihat dan Unduh
             const blokTeks = x.nama.split('|')[0].trim();
             const kartu = document.createElement('div');
-            kartu.className = 'bg-white rounded-xl border border-gray-200 px-3 py-2 mb-1.5';
-            const atas = document.createElement('div'); atas.className = 'flex items-start justify-between gap-2';
-            const kiri = document.createElement('div'); kiri.className = 'min-w-0';
-            const n1 = document.createElement('p'); n1.className = 'text-[11px] font-mono font-bold text-sky-700'; n1.textContent = x.no;
-            const n2 = document.createElement('p'); n2.className = 'text-xs font-semibold text-gray-800 truncate'; n2.textContent = blokTeks;
-            const n3 = document.createElement('p'); n3.className = 'text-[10px] text-gray-400';
-            n3.textContent = (x.bulan > 1 ? `${x.bulan} bulan` : '1 bulan') + ' · transfer ' + x.tgl;
-            kiri.append(n1, n2, n3);
-            const t = document.createElement('p'); t.className = 'text-xs font-mono font-bold text-emerald-700 flex-shrink-0'; t.textContent = x.sembunyi ? '–' : angka(x.total);
-            atas.append(kiri, t);
-            const aksi = document.createElement('div'); aksi.className = 'flex gap-1.5 mt-2';
+            kartu.className = 'bg-white rounded-xl border border-gray-200 px-3 py-1.5 mb-1.5 flex items-center gap-2';
+            const kiri = document.createElement('div'); kiri.className = 'min-w-0 flex-1';
+            const n2 = document.createElement('p'); n2.className = 'text-xs font-bold text-gray-800 truncate';
+            n2.textContent = `${blokTeks} · ${x.bulan} bln` + (x.sembunyi ? '' : ' · ' + angka(x.total));
+            const n1 = document.createElement('p'); n1.className = 'text-[10px] font-mono text-sky-700'; n1.textContent = x.no;
+            kiri.append(n2, n1);
             const tombol = (teksTombol, kelas, aksiKlik) => {
                 const b = document.createElement('button'); b.type = 'button';
-                b.className = 'flex-1 text-center text-[10px] font-semibold py-1 rounded-full active:scale-95 ' + kelas;
+                b.className = 'flex-shrink-0 text-center text-[10px] font-semibold px-3 py-1 rounded-full active:scale-95 ' + kelas;
                 b.textContent = teksTombol; b.onclick = aksiKlik; return b;
             };
-            aksi.append(
+            kartu.append(kiri,
                 tombol('Lihat', 'border border-emerald-600 text-emerald-700 bg-white', () => buka(x.no, x.kode)),
-                tombol('Unduh PDF', 'bg-[#1f6f54] text-white', () => unduhLangsung(x.no, x.kode)),
-                tombol('Salin tautan', 'bg-[#c2410c] text-white', function () {
-                    const tombolIni = this;
-                    salinTeks(location.href.split('#')[0] + '#kwitansi=' + encodeURIComponent(x.no) + '&blok=' + encodeURIComponent(x.kode), 'kwitansi-rt', 'Tautan kwitansi');
-                    tombolIni.textContent = 'Tersalin ✓';
-                    setTimeout(() => { tombolIni.textContent = 'Salin tautan'; }, 2000);
-                })
-            );
-            kartu.append(atas, aksi);
+                tombol('Unduh', 'bg-[#1f6f54] text-white', () => unduhLangsung(x.no, x.kode)));
             isi.appendChild(kartu);
         });
         if (!tampil.length) isi.innerHTML = '<p class="text-center text-xs text-gray-500 mt-10">Tidak ada yang cocok.</p>';
     }
+
+    // ---- Gambar laporan untuk grup WA + teks keterangan berisi tautan ----
+    function labelTglAktif() {
+        if (tglAktif === 'lama') return 'Sebelumnya';
+        const t = Object.keys(kwitansi).map(n => kwitansi[n][0].masuk).find(m => m && kunciTgl(m) === tglAktif);
+        return t || '';
+    }
+    function daftarLaporan() {
+        return daftarKwitansiRT(rtAktif).filter(x => !tglAktif || kunciMasuk(x) === tglAktif).sort((a, c) => a.no.localeCompare(c.no));
+    }
+    function gambarLaporan() {
+        const dt = daftarLaporan(), W = 720, S = 2, bar = 128, baris = 46, kaki = 56;
+        const cv = document.createElement('canvas'); cv.width = W * S; cv.height = (bar + 40 + dt.length * baris + kaki) * S;
+        const c = cv.getContext('2d'); c.scale(S, S);
+        c.fillStyle = '#fff'; c.fillRect(0, 0, W, cv.height);
+        c.fillStyle = '#059669'; c.fillRect(0, 0, W, bar);
+        c.fillStyle = '#d1fae5'; c.font = '16px Arial, sans-serif'; c.fillText('Perumahan Baletirtawana · RW 009', 24, 34);
+        c.fillStyle = '#fff'; c.font = 'bold 30px Arial, sans-serif'; c.fillText(`Penerimaan IPL · ${rtAktif.judul} (${rtAktif.info})`, 24, 74);
+        c.font = '18px Arial, sans-serif'; c.fillText('Diinput ' + (labelTglAktif() || '-'), 24, 106);
+        let y = bar; c.fillStyle = '#ecfdf5'; c.fillRect(0, y, W, 40);
+        c.fillStyle = '#065f46'; c.font = 'bold 16px Arial, sans-serif';
+        c.fillText('Blok', 24, y + 26); c.fillText('Bulan', 210, y + 26); c.fillText('No. Kwitansi', 300, y + 26); c.textAlign = 'right'; c.fillText('Jumlah', W - 24, y + 26); c.textAlign = 'left';
+        y += 40; let total = 0, adaNominal = false;
+        dt.forEach(x => {
+            c.strokeStyle = '#e5e7eb'; c.beginPath(); c.moveTo(0, y + baris); c.lineTo(W, y + baris); c.stroke();
+            c.fillStyle = '#111827'; c.font = 'bold 18px Arial, sans-serif'; c.fillText(x.nama.split('|')[0].trim().replace(/^Blok\s+/i, ''), 24, y + 29);
+            c.font = '17px Arial, sans-serif'; c.fillText(x.bulan + ' bln', 210, y + 29);
+            c.font = '16px "Courier New", monospace'; c.fillText(x.no, 300, y + 29);
+            c.font = '17px Arial, sans-serif'; c.textAlign = 'right'; c.fillText(x.sembunyi ? '–' : angka(x.total), W - 24, y + 29); c.textAlign = 'left';
+            if (!x.sembunyi) { total += x.total; adaNominal = true; }
+            y += baris;
+        });
+        c.fillStyle = '#f0fdf4'; c.fillRect(0, y, W, kaki);
+        c.fillStyle = '#065f46'; c.font = 'bold 18px Arial, sans-serif'; c.fillText(`Total ${dt.length} kwitansi`, 24, y + 35);
+        if (adaNominal) { c.textAlign = 'right'; c.fillText('Rp ' + angka(total), W - 24, y + 35); c.textAlign = 'left'; }
+        return cv;
+    }
+    function teksLaporan() {
+        const n = daftarLaporan().length, tgl = labelTglAktif();
+        return `Laporan IPL ${rtAktif.judul} (${rtAktif.info})` + (tgl ? `, diinput ${tgl}` : '') + `. Total ${n} kwitansi. Terima kasih Bapak/Ibu 🙏\n\nKwitansi lengkap (bisa diunduh di tautan ini):\n` + tautanRT(rtAktif.id, tglAktif);
+    }
+    const pesanRT = t => { const p = layarRT.querySelector('#rt-pesan'); p.textContent = t; setTimeout(() => { if (p.textContent === t) p.textContent = ''; }, 4000); };
+    layarRT.querySelector('#rt-teks').onclick = () => { salinTeks(teksLaporan(), 'laporan-rt', 'Teks laporan'); pesanRT('Teks + link disalin. Tempel di keterangan gambar WhatsApp.'); };
+    layarRT.querySelector('#rt-gambar').onclick = () => {
+        if (!daftarLaporan().length) { pesanRT('Belum ada kwitansi untuk dibuat gambar.'); return; }
+        if (window.AppInventor && typeof window.AppInventor.setWebViewString === 'function') {
+            if (location.protocol.startsWith('http')) { bukaTautan(tautanRT(rtAktif.id, tglAktif)); pesanRT('Dibuka di browser. Tekan "Unduh gambar laporan" di sana.'); }
+            else pesanRT('Unduh gambar hanya bisa lewat browser (Chrome).');
+            return;
+        }
+        gambarLaporan().toBlob(blob => {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = `Laporan_IPL_${rtAktif.id}_${tglAktif || 'semua'}.png`; document.body.appendChild(a); a.click();
+            setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            pesanRT('Gambar laporan terunduh.');
+        }, 'image/png');
+    };
 
     function bukaRT(id, tgl) {
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
