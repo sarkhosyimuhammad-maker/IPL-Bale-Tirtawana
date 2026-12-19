@@ -801,10 +801,10 @@
         }
 
         // Salin teks ke clipboard. Di Kodular, dikirim ke aplikasi (blok WebViewStringChange: awalan "COPY:")
-        function salinTeks(teks, kunci, nama) {
+        function salinTeks(teks, kunci, nama, asli) {
             const label = document.getElementById('label-salin-' + kunci);
             const berhasil = () => {
-                if (label) { label.textContent = "Tersalin ✓"; setTimeout(() => { label.textContent = "Salin"; }, 2000); }
+                if (label) { label.textContent = "Tersalin ✓"; setTimeout(() => { label.textContent = asli || "Salin"; }, 2000); }
                 showToast(nama + " " + teks + " tersalin.");
             };
             // Kodular/App Inventor: tetap kirim ke aplikasi (blok WebViewStringChange, awalan "COPY:")
@@ -2024,12 +2024,11 @@
         });
         c.fillStyle = '#f0fdf4'; c.fillRect(0, y, W, kaki);
         c.fillStyle = '#065f46'; c.font = 'bold 18px Arial, sans-serif'; c.fillText(`Total ${dt.length} kwitansi`, 24, y + 35);
-        if (adaNominal) { c.textAlign = 'right'; c.fillText('Rp ' + angka(total), W - 24, y + 35); c.textAlign = 'left'; }
         return cv;
     }
     function teksLaporan() {
-        const n = daftarLaporan().length, tgl = labelTglAktif();
-        return `Laporan IPL ${rtAktif.judul} (${rtAktif.info})` + (tgl ? `, diinput ${tgl}` : '') + `. Total ${n} kwitansi. Terima kasih Bapak/Ibu 🙏\n\nKwitansi lengkap (bisa diunduh di tautan ini):\n` + tautanRT(rtAktif.id, tglAktif);
+        
+        return `Terima kasih Bapak/Ibu 🙏\n\nKwitansi bisa diunduh, klik link di bawah ini:\n` + tautanRT(rtAktif.id, tglAktif);
     }
     const pesanRT = t => { const p = layarRT.querySelector('#rt-pesan'); p.textContent = t; setTimeout(() => { if (p.textContent === t) p.textContent = ''; }, 4000); };
     layarRT.querySelector('#rt-teks').onclick = () => { salinTeks(teksLaporan(), 'laporan-rt', 'Teks laporan'); pesanRT('Teks + link disalin. Tempel di keterangan gambar WhatsApp.'); };
@@ -2047,6 +2046,61 @@
             pesanRT('Gambar laporan terunduh.');
         }, 'image/png');
     };
+
+    const hx = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    // ---- Halaman laporan untuk Pak RT: tampil seperti gambar laporan, tinggal screenshot dan tempel di grup WA ----
+    const layarLap = document.createElement('div');
+    layarLap.className = 'hidden fixed inset-0 bg-gray-100 overflow-y-auto';
+    layarLap.style.zIndex = 52;
+    layarLap.innerHTML = `
+        <div class="max-w-md mx-auto p-3">
+            <div class="flex justify-between items-center mb-2">
+                <p class="text-[11px] font-bold text-gray-600">Laporan untuk grup WhatsApp</p>
+                <button id="lap-tutup" class="text-2xl leading-none px-2 text-gray-600" aria-label="Tutup">&times;</button>
+            </div>
+            <div id="lap-kotak" class="rounded-xl p-1.5" style="background:#dcf8c6"></div>
+            <div class="mt-3 bg-white rounded-xl border border-emerald-200 p-3 text-[11px] text-gray-600">
+                <p>Screenshot bagian <b class="text-emerald-700">hijau</b> di atas, tempel di grup WA, lalu tulis link ini di bawahnya:</p>
+                <div class="flex gap-2 mt-2">
+                    <button id="lap-salin" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg bg-[#1f6f54] text-white active:scale-95">Salin link warga</button>
+                    <button id="lap-daftar" type="button" class="flex-1 text-[11px] font-bold py-2 rounded-lg border-2 border-emerald-600 text-emerald-700 bg-white active:scale-95">Lihat daftar kwitansi</button>
+                </div>
+                <p id="lap-pesan" class="text-[10px] text-emerald-700 mt-1 min-h-[12px]"></p>
+            </div>
+        </div>`;
+    document.body.appendChild(layarLap);
+
+    function isiLaporan() {
+        const dt = daftarLaporan(), tgl = labelTglAktif();
+        let total = 0, adaNominal = false;
+        const baris = dt.map(x => {
+            if (!x.sembunyi) { total += x.total; adaNominal = true; }
+            return `<tr class="border-b border-gray-100"><td class="px-2 py-1.5 font-bold text-gray-900">${hx(x.nama.split('|')[0].trim().replace(/^Blok\s+/i, ''))}</td><td class="py-1.5">${x.bulan} bln</td><td class="py-1.5 font-mono text-[10.5px]">${hx(x.no)}</td><td class="px-2 py-1.5 text-right">${x.sembunyi ? '–' : angka(x.total)}</td></tr>`;
+        }).join('');
+        layarLap.querySelector('#lap-kotak').innerHTML = `
+            <div class="bg-white rounded-lg overflow-hidden">
+                <div class="bg-emerald-600 text-white px-3 py-2.5">
+                    <p class="text-[10px] text-emerald-100">Perumahan Baletirtawana · RW 009</p>
+                    <p class="text-[15px] font-black leading-tight">Penerimaan IPL · ${hx(rtAktif.judul)} (${hx(rtAktif.info)})</p>
+                    <p class="text-[11px]">Diinput ${hx(tgl || '-')}</p>
+                </div>
+                <table class="w-full text-[11px]"><thead><tr class="bg-emerald-50 text-emerald-800 font-bold text-left"><th class="px-2 py-1.5">Blok</th><th>Bulan</th><th>No. Kwitansi</th><th class="px-2 text-right">Jumlah</th></tr></thead><tbody>${baris || '<tr><td colspan="4" class="p-4 text-center text-gray-500">Belum ada kwitansi.</td></tr>'}</tbody></table>
+                <div class="px-2 py-2 bg-green-50 flex justify-between text-[11px] font-bold text-emerald-900"><span>Total ${dt.length} kwitansi</span><span></span></div>
+            </div>
+            <div class="px-1.5 pt-2 pb-1 text-[12.5px] leading-snug text-gray-900">Terima kasih Bapak/Ibu 🙏<br><b>Kwitansi bisa diunduh, klik link di bawah ini:</b></div>`;
+    }
+    function bukaLaporan(id, tgl) {
+        const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
+        if (!rt) return;
+        rtAktif = rt; tglAktif = tgl || '';
+        isiLaporan();
+        layarLap.querySelector('#lap-pesan').textContent = '';
+        layarLap.classList.remove('hidden');
+    }
+    const tautanLap = (id, tgl) => location.href.split('#')[0] + '#lap=' + id + (tgl ? '&tgl=' + tgl : '');
+    layarLap.querySelector('#lap-tutup').onclick = () => { layarLap.classList.add('hidden'); history.replaceState(null, '', location.pathname + location.search); };
+    layarLap.querySelector('#lap-salin').onclick = () => { salinTeks(tautanRT(rtAktif.id, tglAktif), 'lap-warga', 'Link warga'); layarLap.querySelector('#lap-pesan').textContent = 'Link warga disalin. Tempel di bawah gambar di WA.'; };
+    layarLap.querySelector('#lap-daftar').onclick = () => { layarLap.classList.add('hidden'); bukaRT(rtAktif.id, tglAktif); };
 
     function bukaRT(id, tgl) {
         const rt = DAFTAR_RT.find(r => r.id === String(id).toLowerCase());
@@ -2078,7 +2132,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
-                <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
+                <p class="text-gray-500">Pilih tanggal input. <b>Link Pak RT</b> membuka gambar laporan untuk di-screenshot; <b>Link warga</b> membuka daftar kwitansi untuk diunduh.</p>
                 <div class="relative">
                     <select id="rt-pilih-tgl" class="hidden" aria-hidden="true" tabindex="-1"></select>
                     <button type="button" id="rt-tgl-tombol" class="w-full flex items-center gap-1 border border-gray-300 rounded-lg px-2 py-1.5 bg-white font-bold text-gray-800 text-[10px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
@@ -2118,14 +2172,16 @@
         DAFTAR_RT.forEach(rt => {
             const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
             const d = document.createElement('div');
-            d.className = 'flex items-center justify-between gap-2 rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1';
-            d.innerHTML = `<p class="text-[10px] text-gray-600"><span class="font-semibold text-emerald-700">${rt.judul}</span> <span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml}</span></p>
-                <div class="flex gap-1 flex-shrink-0">
-                    <button type="button" data-salin class="bg-[#1f6f54] active:scale-95 text-white text-[9px] font-semibold w-[60px] py-0.5 text-center rounded-full"><span id="label-salin-rt${rt.id}">Salin</span></button>
-                    <button type="button" data-buka class="bg-[#c2410c] active:scale-95 text-white text-[9px] font-semibold w-[60px] py-0.5 text-center rounded-full">Buka</button>
+            d.className = 'rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1.5';
+            d.innerHTML = `<p class="text-[10px] text-gray-600"><span class="font-semibold text-emerald-700">${rt.judul}</span> <span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml} kwitansi</span></p>
+                <div class="flex gap-1 mt-1">
+                    <button type="button" data-rt class="flex-1 bg-[#1f6f54] active:scale-95 text-white text-[9px] font-semibold py-1 text-center rounded-full"><span id="label-salin-lap${rt.id}">Link Pak RT</span></button>
+                    <button type="button" data-warga class="flex-1 bg-[#c2410c] active:scale-95 text-white text-[9px] font-semibold py-1 text-center rounded-full"><span id="label-salin-rt${rt.id}">Link warga</span></button>
+                    <button type="button" data-buka class="flex-1 border border-emerald-600 text-emerald-700 bg-white active:scale-95 text-[9px] font-semibold py-1 text-center rounded-full">Buka</button>
                 </div>`;
-            d.querySelector('[data-salin]').onclick = () => salinTeks(tautanRT(rt.id, tgl), 'rt' + rt.id, `Tautan ${rt.judul} ${label[tgl]}`);
-            d.querySelector('[data-buka]').onclick = () => bukaRT(rt.id, tgl);
+            d.querySelector('[data-rt]').onclick = () => salinTeks(tautanLap(rt.id, tgl), 'lap' + rt.id, `Link Pak RT ${rt.judul} ${label[tgl]}`, 'Link Pak RT');
+            d.querySelector('[data-warga]').onclick = () => salinTeks(tautanRT(rt.id, tgl), 'rt' + rt.id, `Link warga ${rt.judul} ${label[tgl]}`, 'Link warga');
+            d.querySelector('[data-buka]').onclick = () => bukaLaporan(rt.id, tgl);
             baris.appendChild(d);
         });
     }
@@ -2174,8 +2230,10 @@
             buka(h.get('kwitansi'), h.get('blok'));
             history.replaceState(null, '', location.pathname + location.search);
         }
-        if (h.get('rt') && layarRT.classList.contains('hidden')) bukaRT(h.get('rt'), h.get('tgl'));
+        if (h.get('lap') && layarLap.classList.contains('hidden')) bukaLaporan(h.get('lap'), h.get('tgl'));
+        else if (h.get('rt') && layarRT.classList.contains('hidden')) bukaRT(h.get('rt'), h.get('tgl'));
         else if (!layarRT.classList.contains('hidden')) isiRT();
+        else if (!layarLap.classList.contains('hidden')) isiLaporan();
         segarkanPanelRT();
     };
 
