@@ -25,6 +25,11 @@
   <div id="status-master" style="font-size:11px;margin-bottom:6px;color:#6b7280">Memuat nama dari Daftar Blok…</div>
   <p>1) Pilih file XML hasil Ekspor Impor Data (boleh lebih dari satu). 2) Klik Unduh CSV. 3) Di Google Sheet: File → Impor → Upload → "Tambahkan ke sheet saat ini", centang konversi dimatikan.</p>
   <input type="file" id="berkas" accept=".xml,text/xml" multiple>
+  <div id="kasBox" style="display:none;margin:8px 0;font-size:12px">
+    <label><b>Kas/Bank</b> diambil dari tag XML:
+      <select id="tagKas" style="width:100%;font-size:12px;padding:6px;margin-top:4px"></select></label>
+    <div style="color:#6b7280;font-size:11px;margin-top:2px">Pilih tag yang isinya akun Kas/Bank (tunai atau transfer). Isinya masuk ke kolom H di CSV. Cek kolom "Kas/Bank" di pratinjau di bawah.</div>
+  </div>
   <div id="info"></div>
   <button id="unduh" disabled>Unduh CSV</button>
   <div class="box"><table id="pratinjau"></table></div>
@@ -46,45 +51,93 @@ function rupiah(n){return n.toLocaleString('id-ID',{minimumFractionDigits:2,maxi
 function esc(s){s=String(s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
 function teks(el,tag){const n=el.getElementsByTagName(tag)[0];return n?n.textContent.trim():"";}
 
-document.getElementById('berkas').addEventListener('change',async e=>{
+const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let terima=[], tagContoh={}, statistik={jumlah:0,dilewati:0,galat:[]}, tagDipilih='';
+try{tagDipilih=localStorage.getItem('tagKas')||'';}catch(_){}
+const BIASA_KAS=/(BANKACCOUNT|BANKID|CASHBANK|CASHACCOUNT|GLACCOUNT|BANK|KAS|ACCOUNTID|ACCOUNT)/i;
+const BUKAN_KAS=new Set(['VOID','BILLTOID','PAYMENTDATE','SEQUENCENO']);
+
+// Tag "daun" milik penerimaan itu sendiri (bukan milik baris faktur)
+function tagPenerimaan(rc){
+  const hasil={};
+  for(const el of rc.getElementsByTagName('*')){
+    if(el.children.length||BUKAN_KAS.has(el.tagName)) continue;
+    let p=el.parentElement,dalamFaktur=false;
+    while(p&&p!==rc){if(p.tagName==='InvoiceLine'){dalamFaktur=true;break;}p=p.parentElement;}
+    const v=(el.textContent||'').trim();
+    if(!dalamFaktur&&v&&!(el.tagName in hasil)) hasil[el.tagName]=v;
+  }
+  return hasil;
+}
+
+function susunBaris(){
   barisCsv=[];
+  for(const t of terima){
+    const kas=tagDipilih?(t.extra[tagDipilih]||''):'';
+    for(const il of t.lines){
+      const m=il.inv.match(/-(\d{2})-(\d{2})\//);
+      if(!m){statistik.galat.push(`${t.kode}: nomor faktur ${il.inv} tidak dikenali`);continue;}
+      const faktur=`01 ${BLN[parseInt(m[1],10)-1]} 20${m[2]}`;
+      barisCsv.push([t.kode,petaNama[t.kode]||"",faktur,tglIndo(t.tgl),rupiah(il.jml),t.resi,kas]);
+    }
+  }
+}
+
+function tampilkan(){
+  const info=document.getElementById('info');
+  let h=barisCsv.length?`<span class="ok">${statistik.jumlah} penerimaan → ${barisCsv.length} baris pembayaran.</span>`:'<span class="err">Tidak ada baris yang bisa dibaca.</span>';
+  if(statistik.dilewati) h+=`<br>${statistik.dilewati} penerimaan dibatalkan (void) dilewati.`;
+  const tanpaNama=[...new Set(barisCsv.filter(r=>!r[1]).map(r=>r[0]))];
+  if(masterSiap&&tanpaNama.length) h+=`<br><span class="err">Kode tidak ada di Daftar Blok:</span> ${tanpaNama.join(', ')}`;
+  const galat=[...new Set(statistik.galat)];
+  if(galat.length) h+=`<br><span class="err">Perlu dicek:</span><br>`+galat.map(x=>'• '+hx(x)).join('<br>');
+  if(barisCsv.length) h+=`<br>Kolom <b>Tgl input</b> otomatis terisi <b>${tglHariIni()}</b> (tanggal komputer saat Unduh CSV).`;
+  if(barisCsv.length&&!tagDipilih) h+=`<br><span class="err">Kas/Bank belum dipilih</span>, kolom H akan kosong.`;
+  info.innerHTML=h;
+  document.getElementById('unduh').disabled=!barisCsv.length;
+  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Nama blok</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th><th>Kas/Bank</th><th>Tgl input</th></tr>'+
+    barisCsv.slice(0,200).map(r=>`<tr><td>${hx(r[0])}</td><td>${r[1]?hx(r[1]):'<span class="err">?</span>'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${hx(r[6])||'<span class="err">-</span>'}</td><td>${tglHariIni()}</td></tr>`).join('');
+}
+
+function isiPilihanTag(){
+  const kotak=document.getElementById('kasBox'), pil=document.getElementById('tagKas');
+  const tags=Object.keys(tagContoh);
+  kotak.style.display=tags.length?'block':'none';
+  pil.innerHTML='<option value="">(tidak dipakai, kolom H kosong)</option>'+tags.map(t=>`<option value="${hx(t)}">${hx(t)} — ${hx(tagContoh[t])}</option>`).join('');
+  if(!tags.includes(tagDipilih)) tagDipilih=tags.find(t=>BIASA_KAS.test(t))||'';
+  pil.value=tagDipilih;
+}
+document.getElementById('tagKas').addEventListener('change',e=>{
+  tagDipilih=e.target.value;
+  try{localStorage.setItem('tagKas',tagDipilih);}catch(_){}
+  susunBaris();tampilkan();
+});
+
+document.getElementById('berkas').addEventListener('change',async e=>{
+  barisCsv=[];terima=[];tagContoh={};statistik={jumlah:0,dilewati:0,galat:[]};
   await masterJanji;
-  let jumlahPenerimaan=0, dilewati=0, galat=[];
   for(const f of e.target.files){
     try{
       const doc=new DOMParser().parseFromString(await f.text(),'application/xml');
       if(doc.getElementsByTagName('parsererror').length) throw new Error('bukan XML yang benar');
       for(const rc of doc.getElementsByTagName('CUSTOMERRECEIPT')){
-        if(teks(rc,'VOID')==='1'){dilewati++;continue;}
-        jumlahPenerimaan++;
-        const kode=teks(rc,'BILLTOID'), tgl=teks(rc,'PAYMENTDATE'), resi=teks(rc,'SEQUENCENO');
-        for(const il of rc.getElementsByTagName('InvoiceLine')){
-          const inv=teks(il,'ARINVOICEID');           // contoh IPL-12-26/0935
-          const m=inv.match(/-(\d{2})-(\d{2})\//);
-          if(!m){galat.push(`${kode}: nomor faktur ${inv} tidak dikenali`);continue;}
-          const faktur=`01 ${BLN[parseInt(m[1],10)-1]} 20${m[2]}`;
-          const jml=parseFloat(teks(il,'PAYMENTAMOUNT'))||0;
-          barisCsv.push([kode,petaNama[kode]||"",faktur,tglIndo(tgl),rupiah(jml),resi]);
-        }
+        if(teks(rc,'VOID')==='1'){statistik.dilewati++;continue;}
+        statistik.jumlah++;
+        const extra=tagPenerimaan(rc);
+        for(const k in extra) if(!(k in tagContoh)) tagContoh[k]=extra[k];
+        const lines=[];
+        for(const il of rc.getElementsByTagName('InvoiceLine'))
+          lines.push({inv:teks(il,'ARINVOICEID'),jml:parseFloat(teks(il,'PAYMENTAMOUNT'))||0});
+        terima.push({kode:teks(rc,'BILLTOID'),tgl:teks(rc,'PAYMENTDATE'),resi:teks(rc,'SEQUENCENO'),lines,extra});
       }
-    }catch(err){galat.push(`${f.name}: ${err.message}`);}
+    }catch(err){statistik.galat.push(`${f.name}: ${err.message}`);}
   }
-  const info=document.getElementById('info');
-  let h=barisCsv.length?`<span class="ok">${jumlahPenerimaan} penerimaan → ${barisCsv.length} baris pembayaran.</span>`:'<span class="err">Tidak ada baris yang bisa dibaca.</span>';
-  if(dilewati) h+=`<br>${dilewati} penerimaan dibatalkan (void) dilewati.`;
-  const tanpaNama=[...new Set(barisCsv.filter(r=>!r[1]).map(r=>r[0]))];
-  if(masterSiap&&tanpaNama.length) h+=`<br><span class="err">Kode tidak ada di Daftar Blok:</span> ${tanpaNama.join(', ')}`;
-  if(galat.length) h+=`<br><span class="err">Perlu dicek:</span><br>`+galat.map(x=>'• '+x).join('<br>');
-  if(barisCsv.length) h+=`<br>Kolom <b>Tgl input</b> otomatis terisi <b>${tglHariIni()}</b> (tanggal komputer saat Unduh CSV).`;
-  info.innerHTML=h;
-  document.getElementById('unduh').disabled=!barisCsv.length;
-  document.getElementById('pratinjau').innerHTML='<tr><th>Kode</th><th>Nama blok</th><th>Tgl Faktur</th><th>Tgl terima</th><th>Bayar</th><th>Tgl input</th></tr>'+
-    barisCsv.slice(0,200).map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'<span class="err">?</span>'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${tglHariIni()}</td></tr>`).join('');
+  isiPilihanTag();susunBaris();tampilkan();
 });
 document.getElementById('unduh').addEventListener('click',()=>{
   // Kolom G = tanggal input, otomatis dari tanggal komputer saat tombol Unduh CSV ditekan
   const tglInput=tglHariIni();
-  const csv=barisCsv.map(r=>r.concat([tglInput]).map(esc).join(',')).join('\r\n')+'\r\n';
+  const csv=barisCsv.map(r=>[r[0],r[1],r[2],r[3],r[4],r[5],tglInput,r[6]||''].map(esc).join(',')).join('\r\n')+'\r\n';
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const t=new Date();
