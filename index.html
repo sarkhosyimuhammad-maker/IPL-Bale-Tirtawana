@@ -1667,6 +1667,7 @@
             if (!kode || !bulan || bk.includes('kode') || bk === 'no' || bulan.toLowerCase().includes('faktur')) return;
 
             const masuk = (r[6] || '').trim().replace(/^0/, '');   // kolom G = tanggal input
+            const kas = (r[7] || '').trim();                       // kolom H = Kas/Bank
             if (masuk) akhirInput = { tgl: masuk, resi, kode, masuk: true };
             if (tgl && tgl !== '-') akhir = { tgl: tgl.replace(/^0/, ''), resi, kode };
 
@@ -1684,7 +1685,7 @@
             if (p.length >= 3) idx = `${p[2]}-${pemetaanBulanAngka[p[1].toLowerCase()] || '01'}`;
 
             const uang = keAngka(bayar);
-            const baris = { kode, nama, idx, tgl, masuk, uang, resi, lunas: uang > 0 && tgl !== '' && tgl !== '-' };
+            const baris = { kode, nama, idx, tgl, masuk, kas, uang, resi, lunas: uang > 0 && tgl !== '' && tgl !== '-' };
             m[`${kode}|${idx}`] = baris;
             if (resi && baris.lunas) {
                 const lama = k[resi].findIndex(x => x.kode === kode && x.idx === idx);
@@ -1762,8 +1763,21 @@
         kotak(36, 143, 562, 45, 8);
         tulis('Nama : ' + nama, 47, 172, 18, { maks: 540 });
         kotak(636, 143, 284, 45, 8);
-        tulis(KAS_BANK[0], 778, 162, 15, { rata: 'center', maks: 274 });
-        tulis(KAS_BANK[1], 778, 181, 15, { rata: 'center' });
+        // Kas/Bank dari kolom H (Accurate); baris lama tanpa kolom H memakai teks BCA bawaan
+        const kasTeks = baris.map(x => x.kas).filter(Boolean).pop();
+        let kb = KAS_BANK;
+        if (kasTeks) {
+            g.font = '15px Arial, Helvetica, sans-serif';
+            const kata = ('Kas/Bank : ' + kasTeks).split(/\s+/);
+            let satu = '';
+            while (kata.length && g.measureText((satu + ' ' + kata[0]).trim()).width <= 270) satu = (satu + ' ' + kata.shift()).trim();
+            if (!satu) satu = kata.shift();
+            kb = [satu, kata.join(' ')];
+        }
+        if (kb[1]) {
+            tulis(kb[0], 778, 162, 15, { rata: 'center', maks: 274 });
+            tulis(kb[1], 778, 181, 15, { rata: 'center', maks: 274 });
+        } else tulis(kb[0], 778, 171, 15, { rata: 'center', maks: 274 });
 
         // Tabel
         const bawah = 417 + tambah;
