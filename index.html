@@ -2007,7 +2007,14 @@
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
                 <p class="text-gray-500">Pilih tanggal input, lalu salin tautan tiap RT dan kirim ke grup.</p>
-                <select id="rt-pilih-tgl" class="w-full border border-gray-300 rounded-lg px-2 py-1.5 text-[8.5px] min-[340px]:text-[9.5px] min-[375px]:text-[11px] min-[410px]:text-xs font-bold bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500"></select>
+                <div class="relative">
+                    <select id="rt-pilih-tgl" class="hidden" aria-hidden="true" tabindex="-1"></select>
+                    <button type="button" id="rt-tgl-tombol" class="w-full flex items-center gap-1 border border-gray-300 rounded-lg px-2 py-1.5 bg-white font-bold text-gray-800 text-[10px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <span id="rt-tgl-teks" class="block flex-1 min-w-0 whitespace-nowrap overflow-hidden text-left"></span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-500 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    </button>
+                    <div id="rt-tgl-daftar" class="hidden absolute left-0 right-0 z-30 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-64 overflow-y-auto"></div>
+                </div>
                 <div id="rt-baris"></div>
             </div>
         </details>`;
@@ -2032,6 +2039,7 @@
         const awal = terakhir && terakhir.masuk ? kunciTgl(terakhir.tgl) : '';
         if (kunci.includes(dipilih)) pilih.value = dipilih; else if (kunci.includes(awal)) pilih.value = awal;
         const tgl = pilih.value;
+        tampilkanPilihanTgl();
         const baris = panelRT.querySelector('#rt-baris');
         baris.innerHTML = '';
         if (!tgl) return;
@@ -2050,6 +2058,39 @@
         });
     }
     panelRT.querySelector('#rt-pilih-tgl').addEventListener('change', segarkanPanelRT);
+
+    // Daftar tanggal buatan sendiri (daftar bawaan HP tidak bisa diperkecil): huruf otomatis disesuaikan agar satu baris
+    function muatSatuBaris(el) {
+        el.style.fontSize = '';
+        if (!el.clientWidth) return;
+        let uk = parseFloat(getComputedStyle(el).fontSize);
+        while (el.scrollWidth > el.clientWidth && uk > 6.5) { uk -= 0.5; el.style.fontSize = uk + 'px'; }
+    }
+    function tampilkanPilihanTgl() {
+        const pilih = panelRT.querySelector('#rt-pilih-tgl');
+        const daftar = panelRT.querySelector('#rt-tgl-daftar');
+        const teks = panelRT.querySelector('#rt-tgl-teks');
+        teks.textContent = pilih.selectedOptions.length ? pilih.selectedOptions[0].text : 'Belum ada kwitansi';
+        muatSatuBaris(teks);
+        daftar.innerHTML = '';
+        Array.from(pilih.options).forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            const aktif = o.value === pilih.value;
+            b.className = 'block w-full text-left px-2 py-2 border-b border-gray-100 last:border-0 font-bold text-[10px] whitespace-nowrap overflow-hidden ' + (aktif ? 'bg-emerald-50 text-emerald-800' : 'text-gray-700 active:bg-gray-50');
+            b.textContent = o.text;
+            b.onclick = () => { daftar.classList.add('hidden'); pilih.value = o.value; pilih.dispatchEvent(new Event('change')); };
+            daftar.appendChild(b);
+        });
+    }
+    panelRT.querySelector('#rt-tgl-tombol').addEventListener('click', () => {
+        const daftar = panelRT.querySelector('#rt-tgl-daftar');
+        daftar.classList.toggle('hidden');
+        if (!daftar.classList.contains('hidden')) daftar.querySelectorAll('button').forEach(muatSatuBaris);
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('#rt-tgl-tombol, #rt-tgl-daftar')) panelRT.querySelector('#rt-tgl-daftar').classList.add('hidden'); });
+    panelRT.querySelector('details').addEventListener('toggle', () => muatSatuBaris(panelRT.querySelector('#rt-tgl-teks')));
+    window.addEventListener('resize', () => muatSatuBaris(panelRT.querySelector('#rt-tgl-teks')));
 
     // ---------- Sambungan ke aplikasi utama ----------
     const prosesAsli = prosesTeksCSV;
