@@ -2050,15 +2050,12 @@
     const hx = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     // ---- Halaman laporan untuk Pak RT: tampil seperti gambar laporan, tinggal screenshot dan tempel di grup WA ----
     const layarLap = document.createElement('div');
-    layarLap.className = 'hidden fixed inset-0 bg-gray-100 overflow-y-auto';
+    layarLap.className = 'hidden fixed inset-0 bg-white overflow-y-auto';
     layarLap.style.zIndex = 52;
     layarLap.innerHTML = `
-        <div class="max-w-md mx-auto p-3">
-            <div class="flex justify-between items-center mb-2">
-                <p class="text-[11px] font-bold text-gray-600">Laporan untuk grup WhatsApp</p>
-                <button id="lap-tutup" class="text-2xl leading-none px-2 text-gray-600" aria-label="Tutup">&times;</button>
-            </div>
-            <div id="lap-kotak" class="rounded-xl p-1.5" style="background:#dcf8c6"></div>
+        <div class="max-w-md mx-auto">
+            <div class="px-2 pt-2"><div id="lap-kotak" class="p-1.5 rounded-xl" style="background:#dcf8c6"></div></div>
+            <div class="py-3 text-center"><button id="lap-tutup" type="button" class="text-[11px] font-semibold px-6 py-1.5 rounded-full border border-emerald-600 text-emerald-700 bg-white active:scale-95">Tutup</button></div>
         </div>`;
     document.body.appendChild(layarLap);
 
@@ -2121,7 +2118,6 @@
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-2">
-                <p class="text-gray-500">Pilih tanggal input. <b>Buka</b> menampilkan gambar laporan untuk di-screenshot; <b>Link</b> disalin lalu ditulis di bawah gambar di WhatsApp.</p>
                 <div class="relative">
                     <select id="rt-pilih-tgl" class="hidden" aria-hidden="true" tabindex="-1"></select>
                     <button type="button" id="rt-tgl-tombol" class="w-full flex items-center gap-1 border border-gray-300 rounded-lg px-2 py-1.5 bg-white font-bold text-gray-800 text-[10px] focus:outline-none focus:ring-1 focus:ring-emerald-500">
@@ -2161,12 +2157,14 @@
         DAFTAR_RT.forEach(rt => {
             const jml = daftarKwitansiRT(rt).filter(x => kunciMasuk(x) === tgl).length;
             const d = document.createElement('div');
-            d.className = 'rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1.5';
-            d.innerHTML = `<p class="text-[10px] text-gray-600"><span class="font-semibold text-emerald-700">${rt.judul}</span> <span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml} kwitansi</span></p>
-                <div class="flex gap-1 mt-1">
-                    <button type="button" data-warga class="flex-1 bg-[#c2410c] active:scale-95 text-white text-[10px] font-semibold py-1 text-center rounded-full"><span id="label-salin-rt${rt.id}">Link</span></button>
-                    <button type="button" data-buka class="flex-1 bg-[#1f6f54] active:scale-95 text-white text-[10px] font-semibold py-1 text-center rounded-full">Buka</button>
+            d.className = 'flex items-center justify-between gap-1.5 rounded-md bg-emerald-50/70 border border-emerald-100 px-2 py-1.5';
+            d.innerHTML = `<p class="text-[10px] leading-tight min-w-0"><span class="font-bold text-emerald-700">${rt.judul}</span><br><span class="text-gray-500">${rt.info}</span> <span class="font-bold text-gray-800">· ${jml}</span></p>
+                <div class="flex gap-1 flex-shrink-0">
+                    <button type="button" data-daftar class="border border-emerald-600 text-emerald-700 bg-white active:scale-95 text-[9px] font-semibold w-[56px] py-1 text-center rounded-full">Kwitansi</button>
+                    <button type="button" data-warga class="bg-[#c2410c] active:scale-95 text-white text-[9px] font-semibold w-[44px] py-1 text-center rounded-full"><span id="label-salin-rt${rt.id}">Link</span></button>
+                    <button type="button" data-buka class="bg-[#1f6f54] active:scale-95 text-white text-[9px] font-semibold w-[50px] py-1 text-center rounded-full">Gambar</button>
                 </div>`;
+            d.querySelector('[data-daftar]').onclick = () => bukaRT(rt.id, tgl);
             d.querySelector('[data-warga]').onclick = () => salinTeks(tautanRT(rt.id, tgl), 'rt' + rt.id, `Link ${rt.judul} ${label[tgl]}`, 'Link');
             d.querySelector('[data-buka]').onclick = () => bukaLaporan(rt.id, tgl);
             baris.appendChild(d);
