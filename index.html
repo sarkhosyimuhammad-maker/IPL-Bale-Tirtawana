@@ -1735,6 +1735,8 @@
     const angka = n => Number(n).toLocaleString('id-ID');
     // Nominal blok R / bernilai 1 disembunyikan, mengikuti aturan aplikasi utama
     const sembunyi = x => x.kode.toUpperCase().startsWith('R') || x.uang === 1;
+    // Di gambar kwitansi, nilai ruko tetap ditampilkan; hanya nilai 1 (penanda) yang disembunyikan
+    const sembunyiGambar = x => x.uang === 1;
 
     // ---------- Gambar kwitansi ----------
     function gambar(no, baris) {
@@ -1814,7 +1816,7 @@
 
         baris.forEach((x, i) => {
             const y = 241 + i * 28, [th, bl] = x.idx.split('-');
-            const nominal = sembunyi(x) ? '–' : angka(x.uang);
+            const nominal = sembunyiGambar(x) ? '–' : angka(x.uang);
             const b = BULAN[Number(bl) - 1];
             tulis(`IPL ${bl}-${th}`, 45, y, 17);
             tulis(`1 ${b[0].toUpperCase() + b.slice(1)} ${th}`, 374, y, 17, { rata: 'center' });
@@ -1824,7 +1826,7 @@
         });
 
         // Terbilang & total
-        const adaTersembunyi = baris.some(sembunyi);
+        const adaTersembunyi = baris.some(sembunyiGambar);
         const total = baris.reduce((a, x) => a + x.uang, 0);
         let kata = adaTersembunyi ? '–' : terbilang(Math.round(total)) + ' Rupiah';
         kata = kata.charAt(0).toUpperCase() + kata.slice(1);
