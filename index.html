@@ -2096,7 +2096,7 @@
                 <div class="min-w-0">
                     <span class="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        Kwitansi RT per Tanggal Input</span>
+                        Kwitansi IPL - RT</span>
                 </div>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
@@ -2220,133 +2220,66 @@
     }
 
     function gambarMgg(rt, denganNama) {
+        // Ukuran halaman mengikuti layar HP (rasio 9:16), hanya tabel rincian per bulan
         const d = dataLaporanRT(rt);
-        const W = 794, H = 1123, S = 2, M = 36, halaman = [];
+        const W = 400, H = 711, S = 3, M = 12, halaman = [];
         let cv, c, y;
         const baruHal = () => { cv = document.createElement('canvas'); cv.width = W * S; cv.height = H * S; c = cv.getContext('2d'); c.scale(S, S); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); y = M; halaman.push(cv); };
         const tulis = (t, x, yy, font, warna, rata) => { c.font = font; c.fillStyle = warna; c.textAlign = rata || 'left'; c.fillText(t, x, yy); c.textAlign = 'left'; };
         const potong = (t, lebar, font) => { c.font = font; if (c.measureText(t).width <= lebar) return t; while (t.length > 1 && c.measureText(t + '…').width > lebar) t = t.slice(0, -1); return t + '…'; };
-        const perlu = t => { if (y + t > H - M - 18) { baruHal(); return true; } return false; };
+        const perlu = t => { if (y + t > H - M - 22) { baruHal(); return true; } return false; };
         const semua = d.grup.flatMap(g => g.item);
         const menunggak = semua.filter(x => x.n > 0);
-        const totalRp = d.ruko ? null : menunggak.reduce((a, x) => a + (x.tunggak || 0), 0);
-        const kanan = W - M - 8;
-        const kol = { blok: M + 8, nama: M + 80, sampai: denganNama ? M + 340 : M + 150, bulan: denganNama ? M + 450 : M + 320 };
-
-        baruHal();
-        tulis(`Laporan Iuran IPL · ${rt.judul} (${rt.info})`, M, y + 20, 'bold 22px Arial, sans-serif', '#065f46'); y += 30;
-        tulis(`Perumahan Baletirtawana · RW 009 · Per ${d.tanggal}`, M, y + 12, '12px Arial, sans-serif', '#555'); y += 28;
-        const kw = (W - 2 * M - 30) / 4;
-        [['Total warga', semua.length, false], ['Lunas sampai bulan ini', semua.length - menunggak.length, false], ['Menunggak', menunggak.length, true], ['Total terutang', totalRp === null ? '–' : 'Rp ' + angka(totalRp), true]].forEach((k, i) => {
-            const x = M + i * (kw + 10);
-            c.fillStyle = k[2] ? '#f3f4f6' : '#f0fdf4'; c.fillRect(x, y, kw, 52);
-            c.strokeStyle = k[2] ? '#d1d5db' : '#a7f3d0'; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, kw - 1, 51);
-            tulis(k[0], x + 8, y + 18, '11px Arial, sans-serif', '#444');
-            tulis(String(k[1]), x + 8, y + 41, 'bold 18px Arial, sans-serif', k[2] ? '#4b5563' : '#065f46');
-        });
-        y += 68;
-
-        const bar = (t, warna) => { perlu(24 + 44); c.fillStyle = warna; c.fillRect(M, y, W - 2 * M, 24); tulis(t, M + 8, y + 16, 'bold 12.5px Arial, sans-serif', '#fff'); y += 24; };
-        const kepala = cols => { c.fillStyle = '#ecfdf5'; c.fillRect(M, y, W - 2 * M, 20); cols.forEach(k => tulis(k[0], k[1], y + 14, 'bold 10.5px Arial, sans-serif', '#065f46', k[2])); y += 20; };
+        const blokW = denganNama ? 86 : 52, terW = 56, rowH = denganNama ? 30 : 22;
+        const cw = (W - 2 * M - blokW - terW) / 12, x0 = M + blokW;
         const garis = () => { c.strokeStyle = '#e5e7eb'; c.lineWidth = 1; c.beginPath(); c.moveTo(M, y + .5); c.lineTo(W - M, y + .5); c.stroke(); };
-        const kolTagih = () => [['Blok', kol.blok]].concat(denganNama ? [['Nama', kol.nama]] : [], [['Lunas sampai', kol.sampai], ['Menunggak', kol.bulan], ['Terutang (Rp)', kanan, 'right']]);
-
-        d.grup.forEach(g => {
-            const mg = g.item.filter(x => x.n > 0);
-            bar(`Rumah ${g.label} · perlu ditagih (${mg.length} dari ${g.item.length} blok)`, '#4b5563');
-            if (!mg.length) { perlu(26); tulis('Semua sudah lunas sampai bulan ini.', M + 8, y + 18, '12px Arial, sans-serif', '#047857'); y += 28; return; }
-            kepala(kolTagih());
-            mg.forEach(x => {
-                if (perlu(22)) kepala(kolTagih());
-                tulis(x.blok, kol.blok, y + 15, 'bold 12px Arial, sans-serif', '#111');
-                if (denganNama) tulis(potong(x.nama, 245, '12px Arial, sans-serif'), kol.nama, y + 15, '12px Arial, sans-serif', '#333');
-                tulis(x.sampai, kol.sampai, y + 15, '12px Arial, sans-serif', '#333');
-                tulis(`${x.n} bulan`, kol.bulan, y + 15, 'bold 12px Arial, sans-serif', x.n >= 6 ? '#4b5563' : '#6b7280');
-                tulis(x.tunggak === null ? '–' : angka(x.tunggak), kanan, y + 15, 'bold 12px Arial, sans-serif', '#4b5563', 'right');
-                y += 22; garis();
-            });
-            if (!d.ruko) {
-                perlu(24); c.fillStyle = '#f3f4f6'; c.fillRect(M, y, W - 2 * M, 22);
-                tulis('Subtotal', kol.bulan + 70, y + 15, 'bold 12px Arial, sans-serif', '#111', 'right');
-                tulis(angka(mg.reduce((a, x) => a + (x.tunggak || 0), 0)), kanan, y + 15, 'bold 12px Arial, sans-serif', '#4b5563', 'right'); y += 22;
-            }
-            y += 12;
-        });
-
-        const baru = semua.filter(x => x.baru.length);
-        if (baru.length) {
-            bar(`Baru bayar 7 hari terakhir (${baru.length} blok)`, '#059669');
-            const kolB = () => [['Blok', kol.blok]].concat(denganNama ? [['Nama', kol.nama]] : [], [['Kwitansi', kol.sampai], ['Lunas sampai', kanan, 'right']]);
-            kepala(kolB());
-            baru.forEach(x => {
-                if (perlu(22)) kepala(kolB());
-                tulis(x.blok, kol.blok, y + 15, 'bold 12px Arial, sans-serif', '#111');
-                if (denganNama) tulis(potong(x.nama, 245, '12px Arial, sans-serif'), kol.nama, y + 15, '12px Arial, sans-serif', '#333');
-                tulis(x.baru[x.baru.length - 1], kol.sampai, y + 15, '11px "Courier New", monospace', '#0369a1');
-                tulis(x.sampai, kanan, y + 15, 'bold 12px Arial, sans-serif', '#047857', 'right');
-                y += 22; garis();
-            });
-            y += 12;
-        }
-
-        d.grup.forEach(g => {
-            const ok = g.item.filter(x => x.n === 0);
-            if (!ok.length) return;
-            bar(`Rumah ${g.label} · lunas sampai bulan ini (${ok.length} blok)`, '#059669');
-            const f = '11.5px Arial, sans-serif'; c.font = f;
-            let baris = [], cur = '';
-            ok.forEach(x => { const t = cur ? cur + ', ' + x.blok : x.blok; if (c.measureText(t).width > W - 2 * M - 16 && cur) { baris.push(cur); cur = x.blok; } else cur = t; });
-            if (cur) baris.push(cur);
-            baris.forEach(t => { perlu(18); tulis(t, M + 8, y + 14, f, '#333'); y += 18; });
-            y += 10;
-        });
-        perlu(40);
-        tulis('Bulan menunggak dihitung dari Januari sampai bulan berjalan, dikurangi bulan yang sudah tercatat dibayar.', M, y + 12, '10px Arial, sans-serif', '#777');
-        if (!d.ruko) tulis('Tarif: rumah Isi Rp 50.000 dan rumah Kosong Rp 25.000 per bulan.', M, y + 26, '10px Arial, sans-serif', '#777');
-
-        // Halaman rincian per bulan
-        baruHal();
-        tulis(`Rincian per bulan · ${rt.judul} (${rt.info})`, M, y + 20, 'bold 18px Arial, sans-serif', '#065f46'); y += 30;
-        const blokW = 74, namaW = denganNama ? 150 : 0, terW = 74, cw = (W - 2 * M - blokW - namaW - terW) / 12;
-        const x0 = M + blokW + namaW;
         const kepalaM = () => {
-            c.fillStyle = '#ecfdf5'; c.fillRect(M, y, W - 2 * M, 22);
-            tulis('Blok', M + 6, y + 15, 'bold 10.5px Arial, sans-serif', '#065f46');
-            if (denganNama) tulis('Nama', M + blokW + 4, y + 15, 'bold 10.5px Arial, sans-serif', '#065f46');
-            NAMA_BLN.forEach((b, m) => tulis(b, x0 + m * cw + cw / 2, y + 15, 'bold 10.5px Arial, sans-serif', '#065f46', 'center'));
-            tulis('Terutang', W - M - 6, y + 15, 'bold 10.5px Arial, sans-serif', '#065f46', 'right'); y += 22;
+            c.fillStyle = '#ecfdf5'; c.fillRect(M, y, W - 2 * M, 20);
+            tulis('Blok', M + 3, y + 14, 'bold 9.5px Arial, sans-serif', '#065f46');
+            NAMA_BLN.forEach((b, m) => tulis(b, x0 + m * cw + cw / 2, y + 14, 'bold 8.5px Arial, sans-serif', '#065f46', 'center'));
+            tulis('Terutang', W - M - 3, y + 14, 'bold 9px Arial, sans-serif', '#065f46', 'right'); y += 20;
         };
+
+        baruHal();
+        tulis(`Rincian per bulan · ${rt.judul}`, M, y + 16, 'bold 16px Arial, sans-serif', '#065f46'); y += 22;
+        tulis(`${rt.info} · Per ${d.tanggal}`, M, y + 10, '10px Arial, sans-serif', '#555'); y += 15;
+        tulis(`Menunggak ${menunggak.length} dari ${semua.length} blok`, M, y + 10, 'bold 10px Arial, sans-serif', '#4b5563'); y += 20;
         kepalaM();
         d.grup.forEach(g => {
-            if (perlu(22 + 40)) kepalaM();
-            c.fillStyle = '#d1fae5'; c.fillRect(M, y, W - 2 * M, 20); tulis(`Rumah ${g.label}`, M + 6, y + 14, 'bold 11.5px Arial, sans-serif', '#065f46'); y += 20;
+            if (perlu(20 + rowH * 2)) kepalaM();
+            const mg = g.item.filter(x => x.n > 0);
+            c.fillStyle = '#d1fae5'; c.fillRect(M, y, W - 2 * M, 20);
+            tulis(`Rumah ${g.label} · ${mg.length} menunggak dari ${g.item.length}`, M + 3, y + 14, 'bold 10px Arial, sans-serif', '#065f46');
+            if (!d.ruko) tulis('Rp ' + angka(mg.reduce((a, x) => a + (x.tunggak || 0), 0)), W - M - 3, y + 14, 'bold 10px Arial, sans-serif', '#4b5563', 'right');
+            y += 20;
             g.item.forEach(x => {
-                if (perlu(20)) kepalaM();
-                tulis(x.blok, M + 6, y + 14, 'bold 11px Arial, sans-serif', '#111');
-                if (denganNama) tulis(potong(x.nama, namaW - 8, '10.5px Arial, sans-serif'), M + blokW + 4, y + 14, '10.5px Arial, sans-serif', '#333');
+                if (perlu(rowH)) kepalaM();
+                tulis(x.blok, M + 3, y + (denganNama ? 12 : 15), 'bold 10px Arial, sans-serif', '#111');
+                if (denganNama) tulis(potong(x.nama, blokW - 6, '8px Arial, sans-serif'), M + 3, y + 23, '8px Arial, sans-serif', '#555');
+                const top = y + (rowH - 18) / 2;
                 x.paid.forEach((p, m) => {
-                    const bx = x0 + m * cw, cx = bx + cw / 2, cy = y + 10;
-                    if (p) { c.fillStyle = '#d1fae5'; c.fillRect(bx + 1, y + 1, cw - 2, 18); c.strokeStyle = '#047857'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 4, cy); c.lineTo(cx - 1, cy + 3); c.lineTo(cx + 5, cy - 4); c.stroke(); }
-                    else if (m <= d.bln) { c.fillStyle = '#e5e7eb'; c.fillRect(bx + 1, y + 1, cw - 2, 18); c.strokeStyle = '#6b7280'; c.lineWidth = 2; c.beginPath(); c.moveTo(cx - 3.5, cy - 3.5); c.lineTo(cx + 3.5, cy + 3.5); c.moveTo(cx + 3.5, cy - 3.5); c.lineTo(cx - 3.5, cy + 3.5); c.stroke(); }
-                    else { c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(cx, cy, 1.6, 0, 7); c.fill(); }
+                    const bx = x0 + m * cw, cx = bx + cw / 2, cy = top + 9;
+                    if (p) { c.fillStyle = '#d1fae5'; c.fillRect(bx + .5, top, cw - 1, 18); c.strokeStyle = '#047857'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(cx - 3.5, cy); c.lineTo(cx - 1, cy + 2.5); c.lineTo(cx + 4, cy - 3.5); c.stroke(); }
+                    else if (m <= d.bln) { c.fillStyle = '#e5e7eb'; c.fillRect(bx + .5, top, cw - 1, 18); c.strokeStyle = '#6b7280'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(cx - 3, cy - 3); c.lineTo(cx + 3, cy + 3); c.moveTo(cx + 3, cy - 3); c.lineTo(cx - 3, cy + 3); c.stroke(); }
+                    else { c.fillStyle = '#cbd5e1'; c.beginPath(); c.arc(cx, cy, 1.3, 0, 7); c.fill(); }
                 });
-                tulis(x.n ? (x.tunggak === null ? `${x.n} bln` : angka(x.tunggak)) : '–', W - M - 6, y + 14, x.n ? 'bold 11px Arial, sans-serif' : '11px Arial, sans-serif', x.n ? '#4b5563' : '#047857', 'right');
-                y += 20; garis();
+                tulis(x.n ? (x.tunggak === null ? `${x.n} bln` : angka(x.tunggak)) : '–', W - M - 3, y + (denganNama ? 18 : 15), x.n ? 'bold 9.5px Arial, sans-serif' : '9.5px Arial, sans-serif', x.n ? '#4b5563' : '#047857', 'right');
+                y += rowH; garis();
             });
         });
-        y += 8; perlu(16);
-        tulis('Hijau = sudah bayar, silang abu-abu = belum bayar, titik kecil = bulan belum jatuh tempo.', M, y + 12, '10px Arial, sans-serif', '#777');
+        y += 8; perlu(30);
+        tulis('Hijau ✓ = sudah bayar · abu-abu ✕ = belum bayar · titik = belum jatuh tempo', M, y + 9, '8.5px Arial, sans-serif', '#777');
+        if (!d.ruko) tulis('Tarif: Isi Rp 50.000, Kosong Rp 25.000 per bulan.', M, y + 21, '8.5px Arial, sans-serif', '#777');
 
-        halaman.forEach((h, i) => { cv = h; c = h.getContext('2d'); tulis(`Halaman ${i + 1} dari ${halaman.length}`, W - M, H - 16, '10px Arial, sans-serif', '#888', 'right'); tulis('IPL Bale Tirtawana', M, H - 16, '10px Arial, sans-serif', '#888'); });
+        halaman.forEach((h, i) => { c = h.getContext('2d'); tulis(`Halaman ${i + 1} dari ${halaman.length}`, W / 2, H - 10, '8.5px Arial, sans-serif', '#888', 'center'); });
         return halaman;
     }
 
     function buatPdfBanyak(halaman) {
-        const PW = 595.28, PH = 841.89;
-        const obj = ['<< /Type /Catalog /Pages 2 0 R >>', ''], kids = [];
+        const PW = 300, obj = ['<< /Type /Catalog /Pages 2 0 R >>', ''], kids = [];
         halaman.forEach(cv => {
-            const jpg = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]);
-            const no = obj.length + 1, isi = `q ${PW} 0 0 ${PH} 0 0 cm /K Do Q`;
+            const jpg = atob(cv.toDataURL('image/jpeg', 0.85).split(',')[1]);
+            const PH = +(PW * cv.height / cv.width).toFixed(2), no = obj.length + 1, isi = `q ${PW} 0 0 ${PH} 0 0 cm /K Do Q`;
             kids.push(`${no} 0 R`);
             obj.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /K ${no + 1} 0 R >> >> /Contents ${no + 2} 0 R >>`);
             obj.push(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`);
@@ -2368,9 +2301,8 @@
     layarMgg.style.zIndex = 53;
     layarMgg.innerHTML = `
         <div class="bg-emerald-600 text-white px-4 py-3 flex-shrink-0">
-            <p class="text-[10px] text-emerald-100">Laporan tunggakan untuk Pak RT</p>
+            <p class="text-[10px] text-emerald-100">Laporan IPL - RT</p>
             <p id="mgg-judul" class="text-base font-black"></p>
-            <label class="flex items-center gap-2 mt-1.5 text-[11px]"><input id="mgg-nama" type="checkbox" class="h-4 w-4"> Sertakan nama warga</label>
         </div>
         <div id="mgg-isi" class="flex-1 overflow-y-auto p-2"></div>
         <div class="flex-shrink-0 bg-white border-t border-gray-200 p-2">
@@ -2384,7 +2316,7 @@
     let mggRt = null, mggHalaman = [];
     const mggIsi = layarMgg.querySelector('#mgg-isi'), mggPesan = layarMgg.querySelector('#mgg-pesan');
     function renderMgg() {
-        mggHalaman = gambarMgg(mggRt, layarMgg.querySelector('#mgg-nama').checked);
+        mggHalaman = gambarMgg(mggRt, false);
         mggIsi.innerHTML = '';
         mggHalaman.forEach(cv => { const im = new Image(); im.src = cv.toDataURL('image/jpeg', 0.85); im.className = 'w-full bg-white border border-gray-300 mb-2'; mggIsi.appendChild(im); });
     }
@@ -2403,7 +2335,6 @@
         };
         ulang();
     }
-    layarMgg.querySelector('#mgg-nama').onchange = () => { if (daftarBlokMaster.length) renderMgg(); };
     layarMgg.querySelector('#mgg-tutup').onclick = () => { layarMgg.classList.add('hidden'); history.replaceState(null, '', location.pathname + location.search); };
     layarMgg.querySelector('#mgg-unduh').onclick = () => {
         if (!mggHalaman.length) return;
@@ -2426,7 +2357,7 @@
             <summary class="list-none cursor-pointer px-4 py-3 flex justify-between items-center hover:bg-gray-50 transition-colors [&::-webkit-details-marker]:hidden">
                 <span class="text-xs font-black text-gray-700 uppercase tracking-wider flex items-center gap-1">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    Laporan Tunggakan per RT</span>
+                    Laporan IPL - RT</span>
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-400 transition-transform group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
             </summary>
             <div class="border-t border-gray-100 p-4 text-xs text-gray-700 space-y-1.5" id="mgg-baris"></div>
